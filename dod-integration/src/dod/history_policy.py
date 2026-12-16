@@ -72,8 +72,22 @@ class HistoryPolicy:
     blocked_category_ids: frozenset[int]
     guild_id: int
 
+    def validate_protected_children(self, categories: list[dict]) -> None:
+        # Remember protected children by ID in configuration. If a moderator
+        # later moves one into a team category, its ID must remain denied.
+        for item in categories:
+            if item.get('type') == 0 and str(item.get('parent_id', '')).isdecimal() and \
+                    int(item['parent_id']) in self.blocked_category_ids:
+                try:
+                    child_id = int(item['id'])
+                except (KeyError, ValueError, TypeError):
+                    raise PermissionError('Cannot verify protected child IDs') from None
+                if child_id not in self.blocked_channel_ids:
+                    raise PermissionError('Add all protected child IDs to DISCORD_BLOCKED_CHANNEL_IDS')
+
     def authorize(self, channel: dict, categories: list[dict], roles: list[dict],
                   bot_user_id: str = '') -> None:
+        self.validate_protected_children(categories)
         try:
             channel_id = int(channel['id'])
         except (KeyError, ValueError, TypeError):
@@ -136,6 +150,43 @@ class HistoryPolicy:
             if (member_permissions(self.guild_id, roles, {role_id}, channel_overwrites) & required) == required:
                 return
         raise PermissionError('Channel is not readable by ordinary DOD team roles')
+
+
+def authorize_category_for_creation(policy: HistoryPolicy, category: dict,
+                                    roles: list[dict], bot_user_id: str = '') -> None:
+    """Create only in an existing approved, ordinary team category."""
+    if str(category.get('guild_id', '')) != str(policy.guild_id) or category.get('type') != 4:
+        raise PermissionError('Invalid category for configured Discord server')
+    try:
+        category_id = int(category['id'])
+    except (KeyError, ValueError, TypeError):
+        raise PermissionError('Invalid category ID') from None
+    if category_id in policy.blocked_category_ids or sensitive_name(category.get('name', '')):
+        raise PermissionError('Protected administration/private category')
+    if policy.mode != 'all_except' or category_name(category.get('name', '')) not in TEAM_CATEGORIES:
+        raise PermissionError('Category is not in the approved DOD team categories')
+    ow = category.get('permission_overwrites', [])
+    if not isinstance(ow, list):
+        raise PermissionError('Cannot verify category overwrites')
+    if any(x.get('type') == 1 and str(x.get('id')) != str(bot_user_id) for x in ow):
+        raise PermissionError('Tailored private-category permissions are blocked')
+    team_ids = [int(r['id']) for r in roles if str(r.get('name', '')).casefold() in ORDINARY_ROLE_NAMES]
+    required = VIEW_CHANNEL | READ_MESSAGE_HISTORY
+    if not team_ids or not any((member_permissions(policy.guild_id, roles, {role_id}, ow) & required) == required
+                               for role_id in team_ids):
+        raise PermissionError('Category not readable by ordinary DOD team roles')
+
+
+def resolve_category_reference(reference: str, channels: list[dict], guild_id: int) -> dict:
+    raw = (reference or '').strip()
+    categories = [c for c in channels if c.get('type') == 4 and str(c.get('guild_id')) == str(guild_id)]
+    if not raw:
+        raise ValueError('Supply a category name or ID')
+    matches = [c for c in categories if str(c['id']) == raw] if raw.isdecimal() else [
+        c for c in categories if category_name(c.get('name', '')).casefold() == category_name(raw).casefold()]
+    if len(matches) != 1:
+        raise ValueError('Category not found or ambiguous; use numeric category ID')
+    return matches[0]
 
 
 def resolve_channel_reference(reference: str, channels: list[dict], guild_id: int) -> dict:

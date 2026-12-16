@@ -30,6 +30,8 @@ class Config:
     history_mode: str = os.getenv('DISCORD_HISTORY_MODE', 'allowlist').lower().strip()
     blocked_channel_ids: frozenset[int] = frozenset(ids('DISCORD_BLOCKED_CHANNEL_IDS'))
     blocked_category_ids: frozenset[int] = frozenset(ids('DISCORD_BLOCKED_CATEGORY_IDS'))
+    discord_actions_enabled: bool = os.getenv('DISCORD_ACTIONS_ENABLED', 'false').lower() == 'true'
+    approval_channel_id: int = int(os.getenv('DISCORD_APPROVAL_CHANNEL_ID') or '0')
     atlassian_site: str = os.getenv('ATLASSIAN_SITE', '').rstrip('/')
     atlassian_email: str = os.getenv('ATLASSIAN_EMAIL', '')
     atlassian_token: str = os.getenv('ATLASSIAN_API_TOKEN', '')
