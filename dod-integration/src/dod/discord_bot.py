@@ -10,6 +10,7 @@ from .queue import enqueue, pending, get, claim, finish, reject
 from .operations import validate_action, execute
 from .atlassian import Atlassian
 from .ollama import summarize
+from .discord_actions import notify_proposal
 
 logging.basicConfig(level=logging.INFO, format='%(levelname)s %(message)s')
 
@@ -47,7 +48,9 @@ async def stage(inter: discord.Interaction, action: str, payload: dict):
         key=enqueue(action,payload,f'discord:{inter.user.id}')
     except Exception as exc:
         return await reply(inter,f'Proposal rejected: {str(exc)[:300]}')
-    await reply(inter,f'Proposal **#{key}** staged ({action}). No Jira/Confluence changes yet. An authorized reviewer must run `/approve id:{key}` after `/review id:{key}`.')
+    await inter.response.defer(ephemeral=True)
+    notice=await asyncio.to_thread(notify_proposal, key, action)
+    await reply(inter,f'Proposal **#{key}** staged ({action}). No Jira/Confluence changes yet. An authorized reviewer must run `/approve id:{key}` after `/review id:{key}`. Notification: {notice}.')
 
 
 @bot.event

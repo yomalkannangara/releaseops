@@ -12,6 +12,7 @@ from .queue import enqueue, get, pending
 from .operations import validate_action
 from .ollama import summarize
 from .history_policy import HistoryPolicy, resolve_channel_reference
+from .discord_actions import DiscordActions, notify_proposal
 
 if not (CFG.public_base_url.startswith('https://') and CFG.github_client_id and
         CFG.github_client_secret and CFG.github_allowlist):
@@ -72,7 +73,7 @@ def confluence_page(page_id:str)->dict:
 
 @mcp.tool()
 def discord_history(channel_id:str,limit:int=20)->list[dict]:
-    """Read recent messages in a permitted DOD team channel (read-only).
+    """Read recent messages in a permitted public DOD team channel (read-only).
 
     channel_id accepts a numeric Discord ID, #gameplay-design, or GAME DESIGN/gameplay-design.
     Resolve names in the configured server; reject ambiguous names. Never fetch
@@ -85,6 +86,8 @@ def discord_history(channel_id:str,limit:int=20)->list[dict]:
         raise RuntimeError('Discord bot token missing')
     if CFG.history_mode not in ('allowlist', 'all_except'):
         raise PermissionError('Invalid DISCORD_HISTORY_MODE: denied')
+    if not CFG.blocked_category_ids:
+        raise PermissionError('Set DISCORD_BLOCKED_CATEGORY_IDS before reading Discord history')
     policy = HistoryPolicy(CFG.history_mode, CFG.allowed_channel_ids,
                            CFG.blocked_channel_ids, CFG.blocked_category_ids,
                            CFG.discord_guild)
@@ -124,6 +127,41 @@ def discord_history(channel_id:str,limit:int=20)->list[dict]:
 
 
 @mcp.tool()
+def list_discord_channels()->list[dict]:
+    """List public team text channels across permitted categories; hide protected channels."""
+    authorized()
+    return DiscordActions().list_channels()
+
+
+@mcp.tool()
+def create_discord_channel(name:str,category:str,topic:str='')->dict:
+    """Create a public text channel in a permitted DOD category. No deletes."""
+    authorized()
+    return DiscordActions().create_channel(name,category,topic)
+
+
+@mcp.tool()
+def send_discord_message(channel:str,content:str)->dict:
+    """Post to an authorized team text channel. Protected Administration channels denied."""
+    authorized()
+    return DiscordActions().send_message(channel,content)
+
+
+@mcp.tool()
+def edit_discord_message(channel:str,message_id:str,content:str)->dict:
+    """Edit only a message previously authored by this bot in a permitted channel."""
+    authorized()
+    return DiscordActions().edit_message(channel,message_id,content)
+
+
+@mcp.tool()
+def rename_discord_channel(channel:str,new_name:str)->dict:
+    """Rename an authorized public text channel (never Administration/private channels)."""
+    authorized()
+    return DiscordActions().rename_channel(channel,new_name)
+
+
+@mcp.tool()
 def local_meeting_summary(notes:str)->str:
     """Summarize Sinhala/English meeting notes using optional local Ollama; never changes data."""
     authorized()
@@ -134,7 +172,9 @@ def _propose(action,payload):
     actor=authorized()
     validate_action(action,payload)
     ident=enqueue(action,payload,'mcp:github:'+actor)
-    return {'proposal_id':ident,'status':'pending_discord_approval','message':f'No data changed. Server owner or authorized reviewer must run /review id:{ident}, then /approve id:{ident} in Discord.'}
+    notice=notify_proposal(ident, action)
+    return {'proposal_id':ident,'status':'pending_discord_approval','discord_notification':notice,
+            'message':f'No Jira/Confluence data changed. Server owner or authorized reviewer must run /review id:{ident}, then /approve id:{ident} in Discord.'}
 
 
 @mcp.tool()
