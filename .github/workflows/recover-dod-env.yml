@@ -1,0 +1,94 @@
+name: Export encrypted DOD environment recovery (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      backup_timestamp:
+        description: 'Fourteen-digit timestamp of a verified .env.backup file'
+        required: true
+        type: string
+      recipient_public_key:
+        description: 'Base64 X25519 public key; keep the private key local'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dod-production-deployment
+  cancel-in-progress: false
+
+jobs:
+  export_encrypted_backup:
+    if: github.ref == 'refs/heads/main' && github.actor == 'yomalkannangara'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+    steps:
+      - name: Check out recovery script
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install encryption dependency
+        run: python3 -m pip install --disable-pip-version-check cryptography==51.0.1
+
+      - name: Prepare pinned SSH connection
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          set -euo pipefail
+          for name in DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS DEPLOY_HOST; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing production SSH secret: $name"
+              exit 1
+            fi
+          done
+          install -m 700 -d "$RUNNER_TEMP/dod-recovery-ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$RUNNER_TEMP/dod-recovery-ssh/key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$RUNNER_TEMP/dod-recovery-ssh/known_hosts"
+          chmod 600 "$RUNNER_TEMP/dod-recovery-ssh/key" "$RUNNER_TEMP/dod-recovery-ssh/known_hosts"
+
+      - name: Encrypt backup merged with current Discord guards
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DOD_ENV_FILE: ${{ secrets.DOD_ENV_FILE }}
+          BACKUP_TIMESTAMP: ${{ inputs.backup_timestamp }}
+          RECIPIENT_PUBLIC_KEY: ${{ inputs.recipient_public_key }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$BACKUP_TIMESTAMP" =~ ^[0-9]{14}$ ]]; then
+            echo '::error::Invalid backup timestamp'
+            exit 1
+          fi
+          umask 077
+          ssh -i "$RUNNER_TEMP/dod-recovery-ssh/key" \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$RUNNER_TEMP/dod-recovery-ssh/known_hosts" \
+            -o BatchMode=yes \
+            -o ConnectTimeout=10 \
+            "ubuntu@${DEPLOY_HOST}" \
+            "test -f /home/ubuntu/dod-integration/.env.backup.${BACKUP_TIMESTAMP} && test ! -L /home/ubuntu/dod-integration/.env.backup.${BACKUP_TIMESTAMP} && cat /home/ubuntu/dod-integration/.env.backup.${BACKUP_TIMESTAMP}" \
+            | python3 .github/scripts/dod_env_recovery.py encrypt \
+                --recipient-public-key "$RECIPIENT_PUBLIC_KEY" \
+                --output "$RUNNER_TEMP/dod-env-recovery.bin"
+
+      - name: Upload ciphertext only
+        uses: actions/upload-artifact@v4
+        with:
+          name: dod-env-recovery-${{ github.run_id }}
+          path: ${{ runner.temp }}/dod-env-recovery.bin
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Remove temporary files
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/dod-recovery-ssh" "$RUNNER_TEMP/dod-env-recovery.bin"
