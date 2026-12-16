@@ -28,8 +28,10 @@ DEV = {'id': '222222222222222222', 'name': 'Developer', 'permissions': '0'}
 ROLES = [EVERY, DEV]
 TEAM = {'id': '333333333333333333', 'guild_id': str(GID), 'name': 'Team HQ', 'type': 4, 'permission_overwrites': []}
 ADMIN = {'id': '444444444444444444', 'guild_id': str(GID), 'name': 'Administrations', 'type': 4, 'permission_overwrites': []}
+FUTURE = {'id': '888888888888888888', 'guild_id': str(GID), 'name': 'Sound Design', 'type': 4, 'permission_overwrites': []}
 NORMAL = {'id': '555555555555555555', 'guild_id': str(GID), 'parent_id': TEAM['id'],
           'name': 'general', 'type': 0, 'permission_overwrites': []}
+FUTURE_CHANNEL = dict(NORMAL, id='999999999999999998', parent_id=FUTURE['id'], name='audio-planning')
 BLOCKED = {'id': '666666666666666666', 'guild_id': str(GID), 'parent_id': ADMIN['id'],
            'name': 'general', 'type': 0, 'permission_overwrites': []}
 BOTID = '777777777777777777'
@@ -42,10 +44,19 @@ def policy(**changes):
     return HistoryPolicy(**values)
 
 class PolicyTests(unittest.TestCase):
+    def test_future_public_category_and_channel_are_allowed(self):
+        policy().authorize(FUTURE_CHANNEL, [TEAM, ADMIN, FUTURE, BLOCKED], ROLES, BOTID)
+
     def test_normal_and_blocked_category_even_after_rename(self):
         policy().authorize(NORMAL, [TEAM, ADMIN], ROLES, BOTID)
         with self.assertRaises(PermissionError):
             policy().authorize(dict(BLOCKED, name='ordinary'), [TEAM, dict(ADMIN, name='Team HQ')], ROLES, BOTID)
+        with self.assertRaises(PermissionError):
+            policy().authorize(dict(BLOCKED, id='999999999999999997'),
+                               [TEAM, ADMIN], ROLES, BOTID)
+        with self.assertRaises(PermissionError):
+            policy().authorize(dict(BLOCKED, parent_id=FUTURE['id'], name='audio-archive'),
+                               [FUTURE], ROLES, BOTID)
 
     def test_blocked_child_and_private_channel(self):
         with self.assertRaises(PermissionError):
@@ -57,15 +68,33 @@ class PolicyTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             policy(blocked_channel_ids=frozenset()).authorize(NORMAL, [TEAM, ADMIN, BLOCKED], ROLES, BOTID)
 
-    def test_disallowed_guild_dm_and_unapproved_category(self):
+    def test_disallowed_guild_dm_and_private_category(self):
         other = dict(NORMAL, guild_id='999999999999999999')
         dm = dict(NORMAL, type=1)
-        unknown_cat = dict(TEAM, id='888888888888888888', name='Sound Design')
+        private_cat = dict(FUTURE, name='Staff Only')
         for channel, categories in ((other, [TEAM]), (dm, [TEAM]),
-                                    (dict(NORMAL, parent_id=unknown_cat['id']), [unknown_cat])):
+                                    (FUTURE_CHANNEL, [private_cat])):
             with self.subTest(channel=channel):
                 with self.assertRaises(PermissionError):
                     policy().authorize(channel, categories, ROLES, BOTID)
+
+    def test_future_category_requires_ordinary_role_visibility(self):
+        deny = [{'id': str(GID), 'type': 0, 'allow': '0', 'deny': str(1 << 10)}]
+        with self.assertRaises(PermissionError):
+            policy().authorize(FUTURE_CHANNEL, [dict(FUTURE, permission_overwrites=deny)], ROLES, BOTID)
+        admin_roles = [EVERY, dict(DEV, permissions=str(1 << 3))]
+        with self.assertRaises(PermissionError):
+            policy().authorize(FUTURE_CHANNEL, [FUTURE], admin_roles, BOTID)
+
+    def test_every_protected_child_id_must_be_recorded(self):
+        voice_child = dict(BLOCKED, id='999999999999999996', type=2)
+        with self.assertRaises(PermissionError):
+            policy().validate_protected_children([ADMIN, voice_child])
+
+    def test_administrations_category_id_must_be_configured(self):
+        with self.assertRaises(PermissionError):
+            policy(blocked_category_ids=frozenset({int(TEAM['id'])})).authorize(
+                FUTURE_CHANNEL, [ADMIN, FUTURE], ROLES, BOTID)
 
     def test_duplicate_name_requires_stable_id(self):
         twin = dict(NORMAL, id='999999999999999999')
@@ -96,8 +125,8 @@ class ActionTests(unittest.TestCase):
             if method == 'POST' and path.endswith('/channels'):
                 return {'id': '999999999999999999', 'name': kwargs['json']['name']}
             if method == 'PATCH' and '/messages/' in path: return {'id': '999999999999999999'}
-            if method == 'PATCH' and path.endswith(NORMAL['id']):
-                return {'id': NORMAL['id'], 'name': kwargs['json']['name']}
+            if method == 'PATCH' and path.endswith((NORMAL['id'], FUTURE_CHANNEL['id'])):
+                return {'id': path.rsplit('/', 1)[-1], 'name': kwargs['json']['name']}
             raise AssertionError(f'Unexpected API operation: {method} {path}')
         self.action._call = respond
 
@@ -112,6 +141,31 @@ class ActionTests(unittest.TestCase):
         self.assertEqual(self.action.rename_channel(NORMAL['id'], 'new-name')['status'], 'renamed')
         sent = next(kw for method, path, kw in self.calls if method == 'POST' and path.endswith('/messages'))
         self.assertEqual(sent['json']['allowed_mentions'], {'parse': []})
+
+    def test_future_public_category_create_send_edit_rename_and_list(self):
+        self.channels.extend([FUTURE, FUTURE_CHANNEL])
+        self.assertIn(FUTURE_CHANNEL['id'], [c['id'] for c in self.action.list_channels()])
+        self.assertEqual(self.action.create_channel('sound-notes', FUTURE['id'])['category_id'], FUTURE['id'])
+        self.assertEqual(self.action.send_message(FUTURE_CHANNEL['id'], 'hello')['status'], 'sent')
+        self.assertEqual(self.action.edit_message(FUTURE_CHANNEL['id'], '999999999999999999', 'edited')['status'], 'edited')
+        self.assertEqual(self.action.rename_channel(FUTURE_CHANNEL['id'], 'sound-planning')['status'], 'renamed')
+
+    def test_protected_child_remains_denied_after_move_and_rename(self):
+        self.channels = [TEAM, ADMIN, FUTURE, NORMAL,
+                         dict(BLOCKED, parent_id=FUTURE['id'], name='ordinary-notes')]
+        for operation in (lambda: self.action.send_message(BLOCKED['id'], 'bad'),
+                          lambda: self.action.rename_channel(BLOCKED['id'], 'safe'),
+                          lambda: self.action.edit_message(BLOCKED['id'], '999999999999999999', 'bad')):
+            with self.assertRaises(PermissionError):
+                operation()
+        self.assertEqual(self.writes(), [])
+
+    def test_private_future_category_cannot_be_read_or_created_in(self):
+        self.channels.extend([dict(FUTURE, name='Staff Only'), FUTURE_CHANNEL])
+        self.assertNotIn(FUTURE_CHANNEL['id'], [c['id'] for c in self.action.list_channels()])
+        with self.assertRaises(PermissionError):
+            self.action.create_channel('safe', FUTURE['id'])
+        self.assertEqual(self.writes(), [])
 
     def test_blocked_operations_never_write(self):
         for call in (lambda: self.action.send_message(BLOCKED['id'], 'bad'),

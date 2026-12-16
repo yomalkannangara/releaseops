@@ -73,7 +73,7 @@ def confluence_page(page_id:str)->dict:
 
 @mcp.tool()
 def discord_history(channel_id:str,limit:int=20)->list[dict]:
-    """Read recent messages in a permitted DOD team channel (read-only).
+    """Read recent messages in a permitted public DOD team channel (read-only).
 
     channel_id accepts a numeric Discord ID, #gameplay-design, or GAME DESIGN/gameplay-design.
     Resolve names in the configured server; reject ambiguous names. Never fetch
@@ -128,14 +128,14 @@ def discord_history(channel_id:str,limit:int=20)->list[dict]:
 
 @mcp.tool()
 def list_discord_channels()->list[dict]:
-    """List names and IDs of normal team text channels; never disclose protected channels."""
+    """List public team text channels across permitted categories; hide protected channels."""
     authorized()
     return DiscordActions().list_channels()
 
 
 @mcp.tool()
 def create_discord_channel(name:str,category:str,topic:str='')->dict:
-    """Create a non-private Discord text channel in an existing team category. No deletes."""
+    """Create a public text channel in a permitted DOD category. No deletes."""
     authorized()
     return DiscordActions().create_channel(name,category,topic)
 
@@ -156,7 +156,7 @@ def edit_discord_message(channel:str,message_id:str,content:str)->dict:
 
 @mcp.tool()
 def rename_discord_channel(channel:str,new_name:str)->dict:
-    """Rename an authorized team text channel (never Administration/private channels)."""
+    """Rename an authorized public text channel (never Administration/private channels)."""
     authorized()
     return DiscordActions().rename_channel(channel,new_name)
 

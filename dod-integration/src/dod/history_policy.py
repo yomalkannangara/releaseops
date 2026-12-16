@@ -1,8 +1,8 @@
-"""DOD Discord history authorization: explicit regular-team-only scope.
+"""DOD Discord history authorization: ordinary public team scope.
 
 Do not infer trust from the bot's ability to access a channel. The bot can be
 privileged. Every read must be checked against the guild, the category and
-ordinary teammate channel visibility. New categories are denied by default.
+ordinary teammate channel visibility. New categories must pass the same checks.
 """
 import re
 import unicodedata
@@ -12,11 +12,6 @@ VIEW_CHANNEL = 1 << 10
 READ_MESSAGE_HISTORY = 1 << 16
 ADMINISTRATOR = 1 << 3
 
-# The six categories provisioned by the original DOD setup kit. New channels
-# under these inherit the same policy; new categories are NOT automatically read.
-TEAM_CATEGORIES = frozenset({
-    'WELCOME', 'INFORMATION', 'TEAM HQ', 'GAME DESIGN', 'DEVELOPMENT', 'TESTING'
-})
 ORDINARY_ROLE_NAMES = frozenset({'developer', 'game designer', 'artist', 'playtester'})
 # Defence in depth in case someone renames/moves an existing management channel.
 PRIVATE_WORDS = ('management', 'private', 'confidential', 'secret', 'finance',
@@ -31,7 +26,9 @@ def category_name(name: str) -> str:
 
 def sensitive_name(name: str) -> bool:
     name = unicodedata.normalize('NFKC', name or '').casefold()
-    return any(term in name for term in PRIVATE_WORDS) or bool(re.search(r'(?<![a-z])hr(?![a-z])', name))
+    compact = re.sub(r'[\W_]+', '', name)
+    return (any(term in name for term in PRIVATE_WORDS) or 'staffonly' in compact or
+            bool(re.search(r'(?<![a-z])hr(?![a-z])', name)))
 
 
 def member_permissions(guild_id: int, guild_roles: list[dict],
@@ -46,6 +43,8 @@ def member_permissions(guild_id: int, guild_roles: list[dict],
     if not everyone:
         return 0
     permissions = int(everyone.get('permissions', 0))
+    if permissions & ADMINISTRATOR:
+        return 0  # Administrator visibility is not evidence of public access.
     for role in guild_roles:
         if int(role['id']) in member_role_ids:
             permissions |= int(role.get('permissions', 0))
@@ -76,7 +75,15 @@ class HistoryPolicy:
         # Remember protected children by ID in configuration. If a moderator
         # later moves one into a team category, its ID must remain denied.
         for item in categories:
-            if item.get('type') == 0 and str(item.get('parent_id', '')).isdecimal() and \
+            if (item.get('type') == 4 and
+                    category_name(item.get('name', '')).startswith('ADMINISTRATION')):
+                try:
+                    category_id = int(item['id'])
+                except (KeyError, ValueError, TypeError):
+                    raise PermissionError('Cannot verify Administrations category ID') from None
+                if category_id not in self.blocked_category_ids:
+                    raise PermissionError('Add Administrations ID to DISCORD_BLOCKED_CATEGORY_IDS')
+            if str(item.get('parent_id', '')).isdecimal() and \
                     int(item['parent_id']) in self.blocked_category_ids:
                 try:
                     child_id = int(item['id'])
@@ -118,16 +125,16 @@ class HistoryPolicy:
             if channel_id not in self.allowed_channel_ids:
                 raise PermissionError('Channel is not on DISCORD_ALLOWED_CHANNEL_IDS')
         elif self.mode == 'all_except':
-            if category_name(category.get('name', '')) not in TEAM_CATEGORIES:
-                raise PermissionError('Category is not in the approved DOD team categories')
+            pass  # All categories remain subject to ID, name and visibility checks.
         else:
             raise PermissionError('Unknown DISCORD_HISTORY_MODE; denied')
 
-        # A specially restricted channel inside GAME DESIGN must still be private.
+        # A specially restricted channel inside any category is still private.
         # Ensure a representative ordinary team role could read the messages.
         # This does not confer bot access; Discord independently enforces that.
         team_ids = [int(r['id']) for r in roles
-                    if str(r.get('name', '')).casefold() in ORDINARY_ROLE_NAMES]
+                    if str(r.get('name', '')).casefold() in ORDINARY_ROLE_NAMES
+                    and not (int(r.get('permissions', 0)) & ADMINISTRATOR)]
         if not team_ids:
             raise PermissionError('Ordinary team roles not found: fail closed')
         channel_overwrites = channel.get('permission_overwrites', [])
@@ -154,7 +161,7 @@ class HistoryPolicy:
 
 def authorize_category_for_creation(policy: HistoryPolicy, category: dict,
                                     roles: list[dict], bot_user_id: str = '') -> None:
-    """Create only in an existing approved, ordinary team category."""
+    """Create only in an existing ordinary, publicly visible team category."""
     if str(category.get('guild_id', '')) != str(policy.guild_id) or category.get('type') != 4:
         raise PermissionError('Invalid category for configured Discord server')
     try:
@@ -163,14 +170,16 @@ def authorize_category_for_creation(policy: HistoryPolicy, category: dict,
         raise PermissionError('Invalid category ID') from None
     if category_id in policy.blocked_category_ids or sensitive_name(category.get('name', '')):
         raise PermissionError('Protected administration/private category')
-    if policy.mode != 'all_except' or category_name(category.get('name', '')) not in TEAM_CATEGORIES:
-        raise PermissionError('Category is not in the approved DOD team categories')
+    if policy.mode != 'all_except':
+        raise PermissionError('Channel creation requires DISCORD_HISTORY_MODE=all_except')
     ow = category.get('permission_overwrites', [])
     if not isinstance(ow, list):
         raise PermissionError('Cannot verify category overwrites')
     if any(x.get('type') == 1 and str(x.get('id')) != str(bot_user_id) for x in ow):
         raise PermissionError('Tailored private-category permissions are blocked')
-    team_ids = [int(r['id']) for r in roles if str(r.get('name', '')).casefold() in ORDINARY_ROLE_NAMES]
+    team_ids = [int(r['id']) for r in roles
+                if str(r.get('name', '')).casefold() in ORDINARY_ROLE_NAMES
+                and not (int(r.get('permissions', 0)) & ADMINISTRATOR)]
     required = VIEW_CHANNEL | READ_MESSAGE_HISTORY
     if not team_ids or not any((member_permissions(policy.guild_id, roles, {role_id}, ow) & required) == required
                                for role_id in team_ids):
