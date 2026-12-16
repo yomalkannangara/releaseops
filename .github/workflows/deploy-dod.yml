@@ -1,0 +1,134 @@
+name: Deploy Delivery or Die to Oracle
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'dod-integration/**'
+      - '.github/workflows/deploy-dod.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dod-production-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: production
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Verify deployment files and secrets are present
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DOD_ENV_FILE: ${{ secrets.DOD_ENV_FILE }}
+          DOD_NGROK_AUTHTOKEN: ${{ secrets.DOD_NGROK_AUTHTOKEN }}
+        run: |
+          set -euo pipefail
+          test -f dod-integration/requirements.txt
+          test -f dod-integration/linux/INSTALL_SERVICES.sh
+          for name in DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS DEPLOY_HOST DOD_ENV_FILE DOD_NGROK_AUTHTOKEN; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing GitHub production environment secret: $name"
+              exit 1
+            fi
+          done
+
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/dod_deploy"
+          chmod 600 "$HOME/.ssh/dod_deploy"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
+
+      - name: Prepare release and private configuration
+        env:
+          DOD_ENV_FILE: ${{ secrets.DOD_ENV_FILE }}
+          DOD_NGROK_AUTHTOKEN: ${{ secrets.DOD_NGROK_AUTHTOKEN }}
+        run: |
+          set -euo pipefail
+          tar -czf "$RUNNER_TEMP/dod-release.tar.gz" -C dod-integration \
+            --exclude='.env' --exclude='.venv' --exclude='data' \
+            --exclude='__pycache__' --exclude='*.pyc' .
+          (umask 077; printf '%s\n' "$DOD_ENV_FILE" > "$RUNNER_TEMP/dod.env")
+          (umask 077; printf '%s\n' "$DOD_NGROK_AUTHTOKEN" > "$RUNNER_TEMP/dod.ngrok-token")
+
+      - name: Upload release (separate from ReleaseOps)
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          set -euo pipefail
+          ssh -i ~/.ssh/dod_deploy -o IdentitiesOnly=yes "ubuntu@${DEPLOY_HOST}" \
+            'mkdir -p /home/ubuntu/dod-integration && chmod 700 /home/ubuntu/dod-integration'
+          scp -i ~/.ssh/dod_deploy -o IdentitiesOnly=yes \
+            "$RUNNER_TEMP/dod-release.tar.gz" \
+            "$RUNNER_TEMP/dod.env" \
+            "$RUNNER_TEMP/dod.ngrok-token" \
+            "ubuntu@${DEPLOY_HOST}:/home/ubuntu/dod-integration/"
+
+      - name: Deploy isolated systemd services
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          set -euo pipefail
+          ssh -i ~/.ssh/dod_deploy -o IdentitiesOnly=yes "ubuntu@${DEPLOY_HOST}" \
+            'bash -se' <<'REMOTE'
+          set -euo pipefail
+          umask 077
+          APP=/home/ubuntu/dod-integration
+          cd "$APP"
+          chmod 600 dod.env dod.ngrok-token
+          tar -xzf dod-release.tar.gz
+          if [[ -f .env ]]; then cp -p .env ".env.backup.$(date +%Y%m%d%H%M%S)"; fi
+          mv dod.env .env
+          chmod 600 .env
+          if ! command -v ngrok >/dev/null 2>&1; then
+            curl -fsSL https://ngrok-agent.s3.amazonaws.com/ngrok.asc \
+              | sudo tee /etc/apt/trusted.gpg.d/ngrok.asc >/dev/null
+            echo 'deb https://ngrok-agent.s3.amazonaws.com bookworm main' \
+              | sudo tee /etc/apt/sources.list.d/ngrok.list >/dev/null
+            sudo apt-get update
+            sudo apt-get install -y ngrok
+          fi
+          ngrok config add-authtoken "$(cat dod.ngrok-token)" >/dev/null
+          rm -f dod.ngrok-token
+          if [[ ! -x .venv/bin/python ]]; then
+            bash linux/INSTALL_ORACLE_UBUNTU.sh
+          else
+            .venv/bin/python -m pip install -r requirements.txt --quiet
+          fi
+          bash linux/INSTALL_SERVICES.sh
+          sudo systemctl restart dod-mcp dod-discord dod-ngrok
+          sudo systemctl is-active --quiet dod-mcp
+          sudo systemctl is-active --quiet dod-discord
+          sudo systemctl is-active --quiet dod-ngrok
+          echo 'DOD services active; deployment completed.'
+          REMOTE
+
+      - name: Verify MCP OAuth metadata
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 6 --retry-delay 3 \
+            'https://curmudgeonly-frothier-tami.ngrok-free.dev/.well-known/oauth-protected-resource/mcp' \
+            | jq -e '.resource == "https://curmudgeonly-frothier-tami.ngrok-free.dev/mcp"' >/dev/null
+          echo 'OAuth resource metadata verified.'
+
+      - name: Remove temporary secret files
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/dod.env" "$RUNNER_TEMP/dod.ngrok-token" "$HOME/.ssh/dod_deploy"
