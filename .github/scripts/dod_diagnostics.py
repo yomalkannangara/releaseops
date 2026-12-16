@@ -138,6 +138,8 @@ def journal_report(service):
             exceptions.append(error.group(1) if error.group(1) in SAFE_EXCEPTIONS else 'other')
         if 'MCP is disabled until PUBLIC_BASE_URL' in line:
             reasons.add('mcp_oauth_config_missing')
+        if 'Set DISCORD_BOT_TOKEN and DISCORD_GUILD_ID in .env' in line:
+            reasons.add('discord_bot_token_or_guild_missing')
         if 'invalid literal for int()' in line:
             reasons.add('numeric_config_invalid')
         if 'No module named' in line:
@@ -175,9 +177,34 @@ def remote_report():
         print('local_port_8000=closed')
 
 
+def validate_required(text):
+    found = parse_env(text)
+    required = list(CORE)
+    if found.get('ENABLE_CHANNEL_HISTORY', '').lower() == 'true' or \
+            found.get('DISCORD_ACTIONS_ENABLED', '').lower() == 'true':
+        required.append('DISCORD_BLOCKED_CATEGORY_IDS')
+    if found.get('DISCORD_ACTIONS_ENABLED', '').lower() == 'true':
+        required.extend(('DISCORD_BLOCKED_CHANNEL_IDS', 'ENABLE_CHANNEL_HISTORY',
+                         'DISCORD_HISTORY_MODE'))
+    bad = [(key, key_status(key, found)) for key in dict.fromkeys(required)
+           if key_status(key, found) != 'set']
+    if found.get('DISCORD_ACTIONS_ENABLED', '').lower() == 'true':
+        for key, expected in (('ENABLE_CHANNEL_HISTORY', 'true'),
+                              ('DISCORD_HISTORY_MODE', 'all_except')):
+            if found.get(key, '').lower() != expected and not any(k == key for k, _ in bad):
+                bad.append((key, 'incompatible_with_actions'))
+    for key, status in bad:
+        print(f'::error::DOD_ENV_FILE {key}={status}')
+    if not bad:
+        print('DOD_ENV_FILE contains the required startup and Discord guard keys.')
+    return not bad
+
+
 if __name__ == '__main__':
     if sys.argv[1:] == ['--secret']:
         report_env('production_secret', os.environ.get('DOD_ENV_FILE', ''))
+    elif sys.argv[1:] == ['--validate-required']:
+        raise SystemExit(0 if validate_required(os.environ.get('DOD_ENV_FILE', '')) else 1)
     elif sys.argv[1:] == ['--remote']:
         remote_report()
     else:

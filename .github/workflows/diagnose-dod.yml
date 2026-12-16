@@ -12,6 +12,7 @@ concurrency:
 
 jobs:
   diagnose:
+    if: github.ref == 'refs/heads/main' && github.actor == 'yomalkannangara'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
