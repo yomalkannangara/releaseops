@@ -1,1 +1,0 @@
-Copy your existing Windows .env and the entire data directory (including dod.sqlite3 and any -wal/-shm files) while the Windows bot and MCP server are stopped. See ORACLE_SETUP.md. Never share .env.\n
