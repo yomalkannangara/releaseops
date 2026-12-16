@@ -189,7 +189,32 @@ jobs:
           sudo systemctl is-active --quiet dod-discord
           sudo systemctl is-active --quiet dod-ngrok
 
-          echo 'DOD services active; deployment completed.'
+          echo 'DOD services active; waiting for MCP readiness.'
+          REMOTE
+
+      - name: Wait for local MCP OAuth readiness
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          set -euo pipefail
+          ssh -i ~/.ssh/dod_deploy \
+            -o IdentitiesOnly=yes \
+            "ubuntu@${DEPLOY_HOST}" \
+            'bash -se' <<'REMOTE'
+          set -euo pipefail
+          for attempt in {1..36}; do
+            if curl --fail --silent \
+              --connect-timeout 2 \
+              --max-time 5 \
+              --output /dev/null \
+              http://127.0.0.1:8000/.well-known/oauth-protected-resource/mcp; then
+              echo 'Local MCP OAuth endpoint is ready.'
+              exit 0
+            fi
+            sleep 5
+          done
+          echo '::error::Local MCP OAuth endpoint did not become ready after 36 attempts.'
+          exit 1
           REMOTE
 
       - name: Diagnose MCP and ngrok
@@ -286,7 +311,7 @@ jobs:
             --fail \
             --silent \
             --show-error \
-            --retry 8 \
+            --retry 15 \
             --retry-all-errors \
             --retry-delay 4 \
             --connect-timeout 10 \
