@@ -63,7 +63,8 @@ jobs:
             fi
           done
 
-          echo "Deployment files and secrets are present."
+          python3 .github/scripts/dod_diagnostics.py --validate-required
+          echo "Deployment files and required configuration are present."
 
       - name: Configure SSH
         env:
