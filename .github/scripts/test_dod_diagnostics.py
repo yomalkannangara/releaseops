@@ -1,5 +1,7 @@
 import contextlib
 import io
+from pathlib import Path
+import tempfile
 import types
 import unittest
 from unittest.mock import patch
@@ -35,6 +37,35 @@ class DiagnosticOutputTests(unittest.TestCase):
         self.assertIn('exception_types=other,ValueError', result)
         self.assertNotIn('do-not-print-this', result)
         self.assertNotIn('FakeSecretError', result)
+
+    def test_preview_failure_summary_omits_private_exception_text(self):
+        lines = ('WARNING Oracle preview failure kind=welcome stage=render error=TypeError '
+                 'interaction=123\n'
+                 'WARNING Oracle preview failure kind=boost stage=upload error=HTTPException '
+                 'interaction=456\n'
+                 'WARNING Oracle preview failure kind=boost stage=upload error=HTTPException '
+                 'interaction=456 private-do-not-print\n')
+        output = io.StringIO()
+        with patch.object(diagnostic, 'run_quiet', return_value=types.SimpleNamespace(returncode=0, stdout=lines)):
+            with contextlib.redirect_stdout(output):
+                diagnostic.journal_report('dod-discord')
+        result = output.getvalue()
+        self.assertIn('preview_failure_count=2', result)
+        self.assertIn('last_preview_failure=boost:upload:HTTPException', result)
+        self.assertNotIn('private-do-not-print', result)
+        self.assertNotIn('interaction=456', result)
+
+    def test_artwork_report_checks_runtime_paths_without_printing_file_content(self):
+        with tempfile.TemporaryDirectory() as temp:
+            images = Path(temp) / 'src' / 'dod' / 'assets'
+            images.mkdir(parents=True)
+            (images / 'welcome_banner.png').write_bytes(b'\x89PNG\r\n\x1a\n' + b'not-public')
+            output = io.StringIO()
+            with patch.object(diagnostic, 'APP', Path(temp)), contextlib.redirect_stdout(output):
+                diagnostic.artwork_report()
+        self.assertIn('deployed_artwork_welcome=valid_png', output.getvalue())
+        self.assertIn('deployed_artwork_boost=missing_or_invalid', output.getvalue())
+        self.assertNotIn('not-public', output.getvalue())
 
     def test_incomplete_production_secret_fails_before_upload(self):
         output = io.StringIO()

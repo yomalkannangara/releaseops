@@ -18,6 +18,12 @@ Member mention and avatar, Discord’s server boost count, and the member’s bo
 
 The artwork files are the originals from the supplied handoff. Discord controls the card layout and button appearance. Both preview commands respond ephemerally to an administrator in an ordinary team channel. Automatic notices suppress mention notifications.
 
+### Preview response verification
+
+The preview commands acknowledge the interaction immediately, then edit the original private response with the embed and attached artwork. Missing boost counts and boost dates are omitted so the banner can still render. A missing image or failed upload produces a private error instead of leaving Discord's thinking indicator active. If Discord refuses the original edit, Oracle tries a private follow-up. Its journal records only the preview kind, failure stage, exception class and interaction ID; it does not record the image, member details or Discord's exception text.
+
+After the fix is reviewed and deployed, run `/dod-preview-welcome` and `/dod-preview-boost` as a server administrator in an ordinary team channel. Each should show its original banner and clear Discord's thinking indicator. Check the artwork on desktop and mobile. The previews post nothing publicly and create no Management channels. The DOD deployment preflight requires both banner files before the release archive is built. Run **Diagnose Delivery or Die on Oracle (read only)** with integration reads disabled if either preview fails; its safe summary shows deployed artwork status and the latest `kind`, `stage` and `error` from preview failures. An HTTP error from Discord or a missing server file will now appear as a private error to the reviewer.
+
 ## Private Management routes
 
 Run `/dod-setup-logs` as a guild administrator from an ordinary team text channel after approving the deployment and setup. The command reports the 12 verified channel IDs privately, reuses existing private channels, and stops on public, ambiguous, moved or protected channels. It never repairs permissions on an existing channel. The category and each log channel must deny `@everyone` view access. The bot validates the destination and its category again before each send, including role and member overwrites. Discord users with Administrator retain Discord’s access to private channels.

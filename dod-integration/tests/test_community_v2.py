@@ -7,7 +7,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import discord
 
@@ -75,6 +75,127 @@ class CommunityTests(unittest.IsolatedAsyncioTestCase):
     def category(self, identifier, name, overwrites):
         return discord.CategoryChannel(state=self.guild._state, guild=self.guild,
                                        data=channel(identifier, name, 4, None, overwrites))
+
+    def preview_interaction(self):
+        user = SimpleNamespace(id=12, premium_since=discord.utils.utcnow(),
+                               display_avatar=SimpleNamespace(with_size=lambda _: 'https://cdn.discordapp.com/avatar.png'))
+        return SimpleNamespace(id=1001, guild=self.guild, user=user,
+                               response=SimpleNamespace(defer=AsyncMock(), is_done=Mock(return_value=True),
+                                                        send_message=AsyncMock()),
+                               edit_original_response=AsyncMock(),
+                               followup=SimpleNamespace(send=AsyncMock()))
+
+    async def test_welcome_and_boost_previews_finish_original_ephemeral_response(self):
+        inter = self.preview_interaction()
+        with patch.object(self.cog, 'admin', AsyncMock(return_value=True)):
+            for kind, filename in (('welcome', 'welcome_banner.png'), ('boost', 'boost_banner.png')):
+                await self.cog.preview(inter, kind)
+                self.assertEqual(inter.response.defer.await_args.kwargs,
+                                 {'ephemeral': True, 'thinking': True})
+                payload = inter.edit_original_response.await_args.kwargs
+                self.assertEqual(payload['embed'].image.url, f'attachment://{filename}')
+                self.assertEqual(payload['attachments'][0].filename, filename)
+                self.assertTrue(payload['attachments'][0].fp.closed)
+                self.assertEqual(payload['allowed_mentions'].to_dict(), {'parse': []})
+        self.assertEqual(inter.edit_original_response.await_count, 2)
+        inter.followup.send.assert_not_awaited()
+
+    async def test_preview_uses_interaction_guild_and_tolerates_missing_member_avatar(self):
+        inter = self.preview_interaction()
+        inter.user = SimpleNamespace(id=12)
+        with patch.object(self.cog, 'admin', AsyncMock(return_value=True)):
+            await self.cog.preview(inter, 'welcome')
+            self.assertIsNone(inter.edit_original_response.await_args.kwargs['embed'].thumbnail.url)
+            await self.cog.preview(inter, 'boost')
+        self.assertEqual(inter.edit_original_response.await_count, 2)
+
+    async def test_boost_preview_succeeds_with_unavailable_boost_metadata(self):
+        class UnavailableBoostGuild:
+            id = GUILD
+
+            @property
+            def premium_subscription_count(self):
+                raise TypeError('Discord count unavailable')
+
+        class UnavailableBoostMember:
+            id = 12
+            display_avatar = None
+
+            @property
+            def premium_since(self):
+                raise TypeError('Discord boost date unavailable')
+
+        inter = self.preview_interaction()
+        inter.guild = UnavailableBoostGuild()
+        inter.user = UnavailableBoostMember()
+        with patch.object(self.cog, 'admin', AsyncMock(return_value=True)):
+            await self.cog.preview(inter, 'boost')
+        embed = inter.edit_original_response.await_args.kwargs['embed']
+        self.assertEqual(embed.image.url, 'attachment://boost_banner.png')
+        self.assertEqual(embed.fields, [])
+        inter.followup.send.assert_not_awaited()
+
+    async def test_missing_preview_artwork_finishes_with_private_error(self):
+        inter = self.preview_interaction()
+        with tempfile.TemporaryDirectory() as missing, patch.object(community, 'ASSETS', Path(missing)), \
+             patch.object(self.cog, 'admin', AsyncMock(return_value=True)):
+            await self.cog.preview(inter, 'welcome')
+        payload = inter.edit_original_response.await_args.kwargs
+        self.assertIn('artwork', payload['content'])
+        self.assertEqual(payload['attachments'], [])
+        self.assertEqual(payload['allowed_mentions'].to_dict(), {'parse': []})
+
+    async def test_unexpected_render_type_error_finishes_without_exposing_details(self):
+        inter = self.preview_interaction()
+        with patch.object(self.cog, 'admin', AsyncMock(return_value=True)), \
+             patch.object(community, 'announcement', side_effect=TypeError('private render details')), \
+             self.assertLogs(community.LOGGER, 'WARNING') as logs:
+            await self.cog.preview(inter, 'welcome')
+        self.assertIn('artwork or member details', inter.edit_original_response.await_args.kwargs['content'])
+        self.assertIn('stage=render error=TypeError', '\n'.join(logs.output))
+        self.assertNotIn('private render details', '\n'.join(logs.output))
+
+    async def test_failed_preview_upload_replaces_thinking_with_private_error(self):
+        inter = self.preview_interaction()
+        inter.edit_original_response.side_effect = [OSError('upload failed'), None]
+        with patch.object(self.cog, 'admin', AsyncMock(return_value=True)):
+            await self.cog.preview(inter, 'boost')
+        self.assertEqual(inter.edit_original_response.await_count, 2)
+        self.assertIn('upload failed', inter.edit_original_response.await_args.kwargs['content'])
+        inter.followup.send.assert_not_awaited()
+
+    async def test_preview_followup_failure_is_logged_without_leaking_exception_text(self):
+        inter = self.preview_interaction()
+        inter.edit_original_response.side_effect = OSError('private upload details')
+        inter.followup.send.side_effect = OSError('private followup details')
+        with patch.object(self.cog, 'admin', AsyncMock(return_value=True)), \
+             self.assertLogs(community.LOGGER, 'WARNING') as logs:
+            await self.cog.preview(inter, 'welcome')
+        joined = '\n'.join(logs.output)
+        self.assertIn('stage=upload error=OSError', joined)
+        self.assertIn('stage=error_followup error=OSError', joined)
+        self.assertNotIn('private upload details', joined)
+        self.assertNotIn('private followup details', joined)
+
+    async def test_preview_uses_ephemeral_followup_if_error_edit_fails(self):
+        inter = self.preview_interaction()
+        inter.edit_original_response.side_effect = OSError('upload unavailable')
+        with patch.object(self.cog, 'admin', AsyncMock(return_value=True)):
+            await self.cog.preview(inter, 'boost')
+        self.assertEqual(inter.followup.send.await_count, 1)
+        self.assertTrue(inter.followup.send.await_args.kwargs['ephemeral'])
+        self.assertEqual(inter.followup.send.await_args.kwargs['allowed_mentions'].to_dict(), {'parse': []})
+
+    async def test_preview_acknowledgement_and_authorization_errors_respond_privately(self):
+        inter = self.preview_interaction()
+        inter.response.defer.side_effect = OSError('ack failed')
+        inter.response.is_done.return_value = False
+        await self.cog.preview(inter, 'welcome')
+        self.assertTrue(inter.response.send_message.await_args.kwargs['ephemeral'])
+        inter = self.preview_interaction()
+        with patch.object(self.cog, 'admin', AsyncMock(return_value=False)):
+            await self.cog.preview(inter, 'boost')
+        self.assertIn('administrator', inter.edit_original_response.await_args.kwargs['content'])
 
     async def test_setup_creates_exactly_twelve_private_channels_and_reuses_ids(self):
         guild = self.guild
