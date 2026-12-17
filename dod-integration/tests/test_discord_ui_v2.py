@@ -94,7 +94,7 @@ class ApprovalQueueTests(unittest.TestCase):
         queue.finish(pid,'approved','KAN-7 updated')
         with queue.connection() as db:
             events=[r['event'] for r in db.execute('SELECT event FROM approval_audit WHERE proposal_id=? ORDER BY id',(pid,))]
-        self.assertEqual(events,['review_shown','review_confirmed','claimed','approved'])
+        self.assertEqual(events,['staged','review_shown','review_confirmed','claimed','approved'])
 
     def test_payload_change_revokes_ack_and_restart_persists(self):
         pid=self.proposal(); reviewer='discord:42'
