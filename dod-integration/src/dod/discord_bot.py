@@ -21,7 +21,16 @@ if not CFG.discord_token or not CFG.discord_guild:
 
 intents = discord.Intents.default()
 intents.message_content = CFG.history_enabled
-bot = commands.Bot(command_prefix=commands.when_mentioned, intents=intents, help_command=None)
+intents.members = CFG.community_enabled
+
+
+class OracleBot(commands.Bot):
+    async def setup_hook(self):
+        if CFG.community_enabled:
+            await self.load_extension('dod.community')
+
+
+bot = OracleBot(command_prefix=commands.when_mentioned, intents=intents, help_command=None)
 _synced = False
 
 
