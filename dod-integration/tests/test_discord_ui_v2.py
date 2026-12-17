@@ -13,7 +13,7 @@ from unittest.mock import patch, AsyncMock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from dod import config, queue
-from dod.rich_content import render_post, chunks, image_bytes, content_digest, TEMPLATES
+from dod.rich_content import render_post, chunks, image_bytes, content_digest, template_outline, TEMPLATES
 from dod import discord_actions as actions
 
 GID = 1582649271696629803
@@ -38,6 +38,7 @@ class EmbedTests(unittest.TestCase):
                     links=[{'label':'Working GDD','url':'https://example.org/gdd'}])
                 self.assertEqual(len(cards),1)
                 self.assertEqual(cards[0]['fields'][0]['name'],'Link')
+                self.assertTrue(template_outline(name)['suggested_sections'])
         for url in ('http://example.org', 'https://user:pass@example.org', 'javascript:alert(1)'):
             with self.assertRaises(ValueError):
                 render_post(channel_name='general',title='x',description='y',image_url=url,image_description='Alt')

@@ -34,6 +34,39 @@ TEMPLATES = {
 }
 DEFAULT_TEMPLATE = ('Project update', 0x3273C4)
 
+OUTLINES = {
+    'project-overview': ('Project overview', ['Concept', 'Player experience', 'Current focus', 'Start here']),
+    'important-links': ('Important links', ['Canonical documents', 'Working documents', 'Help and discussion']),
+    'roadmap': ('Roadmap', ['Current milestone', 'Next milestone', 'Dependencies', 'Revision note']),
+    'announcements': ('Announcement', ['What changed', 'Why it matters', 'Next step']),
+    'meeting-discussions': ('Meeting', ['Agenda', 'Decisions', 'Open questions', 'Owners and actions']),
+    'gameplay-design': ('Gameplay', ['Core loop', 'Player choices', 'Open design questions']),
+    'delivery-and-progression': ('Deliveries and progression', ['Delivery flow', 'Progression', 'Balance questions']),
+    'combat-and-bosses': ('Combat', ['Encounter goal', 'Mechanics', 'Playtest focus']),
+    'world-and-lore': ('World and lore', ['Setting', 'Narrative hook', 'Canon status']),
+    'ideas-and-suggestions': ('Ideas', ['Idea', 'Player value', 'Open questions']),
+    'programming': ('Technical', ['Change', 'Impact', 'Validation', 'Next step']),
+    'multiplayer': ('Technical', ['Change', 'Impact', 'Validation', 'Next step']),
+    'ui-ux': ('Technical', ['Change', 'Impact', 'Validation', 'Next step']),
+    'audio': ('Technical', ['Change', 'Impact', 'Validation', 'Next step']),
+    'art-and-animation': ('Team', ['Update', 'Owner', 'Next step']),
+    'build-releases': ('Team', ['Build', 'Changes', 'Validation', 'Known issues']),
+    'bug-reports': ('Team', ['Issue', 'Reproduction', 'Impact', 'Owner']),
+    'playtest-feedback': ('Team', ['Observation', 'Player impact', 'Suggested follow-up']),
+    'daily-updates': ('Team', ['Update', 'Owner', 'Next step']),
+    'general': ('Team', ['Update', 'Owner', 'Next step']),
+    'welcome': ('Welcome', ['Project', 'Where to start', 'Community guidance']),
+    'server-rules': ('Community', ['Expectations', 'Where to ask', 'Resources']),
+    'off-topic': ('Team', ['Update', 'Owner', 'Next step']),
+    'jira-approvals': ('Approval notice', ['Proposal', 'Review path', 'Status']),
+}
+
+
+def template_outline(channel_name: str) -> dict:
+    kind, headings = OUTLINES.get(channel_name, ('Project update', ['Update', 'Next step']))
+    return {'template':kind, 'suggested_sections':headings,
+            'color':TEMPLATES.get(channel_name, DEFAULT_TEMPLATE)[1]}
+
 
 def https_url(value: str) -> str:
     parsed = urlparse(value or '')

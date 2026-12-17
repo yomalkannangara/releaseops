@@ -2,6 +2,15 @@
   {
     "channel_id": "1582649272682151948",
     "channel_name": "general",
+    "outline": {
+      "template": "Team",
+      "suggested_sections": [
+        "Update",
+        "Owner",
+        "Next step"
+      ],
+      "color": 3500168
+    },
     "embeds": [
       {
         "title": "Delivery or Die · General",
@@ -9,8 +18,18 @@
         "color": 3500168,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this general channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "Update",
+            "value": "Sample team content for update; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Owner",
+            "value": "Sample team content for owner; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Next step",
+            "value": "Sample team content for next step; verify facts before publication.",
             "inline": false
           },
           {
@@ -19,7 +38,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · Team update · rev preview-v2"
         }
@@ -29,6 +48,15 @@
   {
     "channel_id": "1582653945875013682",
     "channel_name": "welcome",
+    "outline": {
+      "template": "Welcome",
+      "suggested_sections": [
+        "Project",
+        "Where to start",
+        "Community guidance"
+      ],
+      "color": 3306436
+    },
     "embeds": [
       {
         "title": "Delivery or Die · Welcome",
@@ -36,8 +64,18 @@
         "color": 3306436,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this welcome channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "Project",
+            "value": "Sample welcome content for project; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Where to start",
+            "value": "Sample welcome content for where to start; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Community guidance",
+            "value": "Sample welcome content for community guidance; verify facts before publication.",
             "inline": false
           },
           {
@@ -46,7 +84,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · Welcome · rev preview-v2"
         }
@@ -56,6 +94,15 @@
   {
     "channel_id": "1582653948513353811",
     "channel_name": "server-rules",
+    "outline": {
+      "template": "Community",
+      "suggested_sections": [
+        "Expectations",
+        "Where to ask",
+        "Resources"
+      ],
+      "color": 3306436
+    },
     "embeds": [
       {
         "title": "Delivery or Die · Server Rules",
@@ -63,8 +110,18 @@
         "color": 3306436,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this server-rules channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "Expectations",
+            "value": "Sample community content for expectations; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Where to ask",
+            "value": "Sample community content for where to ask; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Resources",
+            "value": "Sample community content for resources; verify facts before publication.",
             "inline": false
           },
           {
@@ -73,7 +130,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · Server information · rev preview-v2"
         }
@@ -83,6 +140,15 @@
   {
     "channel_id": "1582653954704285696",
     "channel_name": "announcements",
+    "outline": {
+      "template": "Announcement",
+      "suggested_sections": [
+        "What changed",
+        "Why it matters",
+        "Next step"
+      ],
+      "color": 14259236
+    },
     "embeds": [
       {
         "title": "Delivery or Die · Announcements",
@@ -90,8 +156,18 @@
         "color": 14259236,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this announcements channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "What changed",
+            "value": "Sample announcement content for what changed; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Why it matters",
+            "value": "Sample announcement content for why it matters; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Next step",
+            "value": "Sample announcement content for next step; verify facts before publication.",
             "inline": false
           },
           {
@@ -100,7 +176,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · Announcement · rev preview-v2"
         }
@@ -110,6 +186,16 @@
   {
     "channel_id": "1582653957405282376",
     "channel_name": "project-overview",
+    "outline": {
+      "template": "Project overview",
+      "suggested_sections": [
+        "Concept",
+        "Player experience",
+        "Current focus",
+        "Start here"
+      ],
+      "color": 3306436
+    },
     "embeds": [
       {
         "title": "Delivery or Die · Project Overview",
@@ -117,8 +203,23 @@
         "color": 3306436,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this project-overview channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "Concept",
+            "value": "Sample project overview content for concept; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Player experience",
+            "value": "Sample project overview content for player experience; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Current focus",
+            "value": "Sample project overview content for current focus; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Start here",
+            "value": "Sample project overview content for start here; verify facts before publication.",
             "inline": false
           },
           {
@@ -127,7 +228,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · Project overview · rev preview-v2"
         }
@@ -137,6 +238,15 @@
   {
     "channel_id": "1582653960358068305",
     "channel_name": "important-links",
+    "outline": {
+      "template": "Important links",
+      "suggested_sections": [
+        "Canonical documents",
+        "Working documents",
+        "Help and discussion"
+      ],
+      "color": 3306436
+    },
     "embeds": [
       {
         "title": "Delivery or Die · Important Links",
@@ -144,8 +254,18 @@
         "color": 3306436,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this important-links channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "Canonical documents",
+            "value": "Sample important links content for canonical documents; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Working documents",
+            "value": "Sample important links content for working documents; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Help and discussion",
+            "value": "Sample important links content for help and discussion; verify facts before publication.",
             "inline": false
           },
           {
@@ -154,7 +274,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · Important links · rev preview-v2"
         }
@@ -164,6 +284,16 @@
   {
     "channel_id": "1582653965072601098",
     "channel_name": "roadmap",
+    "outline": {
+      "template": "Roadmap",
+      "suggested_sections": [
+        "Current milestone",
+        "Next milestone",
+        "Dependencies",
+        "Revision note"
+      ],
+      "color": 7034294
+    },
     "embeds": [
       {
         "title": "Delivery or Die · Roadmap",
@@ -171,8 +301,23 @@
         "color": 7034294,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this roadmap channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "Current milestone",
+            "value": "Sample roadmap content for current milestone; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Next milestone",
+            "value": "Sample roadmap content for next milestone; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Dependencies",
+            "value": "Sample roadmap content for dependencies; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Revision note",
+            "value": "Sample roadmap content for revision note; verify facts before publication.",
             "inline": false
           },
           {
@@ -181,7 +326,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · Roadmap · rev preview-v2"
         }
@@ -191,6 +336,15 @@
   {
     "channel_id": "1582653978984980500",
     "channel_name": "general",
+    "outline": {
+      "template": "Team",
+      "suggested_sections": [
+        "Update",
+        "Owner",
+        "Next step"
+      ],
+      "color": 3500168
+    },
     "embeds": [
       {
         "title": "Delivery or Die · General",
@@ -198,8 +352,18 @@
         "color": 3500168,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this general channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "Update",
+            "value": "Sample team content for update; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Owner",
+            "value": "Sample team content for owner; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Next step",
+            "value": "Sample team content for next step; verify facts before publication.",
             "inline": false
           },
           {
@@ -208,7 +372,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · Team update · rev preview-v2"
         }
@@ -218,6 +382,15 @@
   {
     "channel_id": "1582653981581381682",
     "channel_name": "daily-updates",
+    "outline": {
+      "template": "Team",
+      "suggested_sections": [
+        "Update",
+        "Owner",
+        "Next step"
+      ],
+      "color": 3500168
+    },
     "embeds": [
       {
         "title": "Delivery or Die · Daily Updates",
@@ -225,8 +398,18 @@
         "color": 3500168,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this daily-updates channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "Update",
+            "value": "Sample team content for update; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Owner",
+            "value": "Sample team content for owner; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Next step",
+            "value": "Sample team content for next step; verify facts before publication.",
             "inline": false
           },
           {
@@ -235,7 +418,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · Team update · rev preview-v2"
         }
@@ -245,6 +428,16 @@
   {
     "channel_id": "1582653983552438334",
     "channel_name": "meeting-discussions",
+    "outline": {
+      "template": "Meeting",
+      "suggested_sections": [
+        "Agenda",
+        "Decisions",
+        "Open questions",
+        "Owners and actions"
+      ],
+      "color": 7034294
+    },
     "embeds": [
       {
         "title": "Delivery or Die · Meeting Discussions",
@@ -252,8 +445,23 @@
         "color": 7034294,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this meeting-discussions channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "Agenda",
+            "value": "Sample meeting content for agenda; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Decisions",
+            "value": "Sample meeting content for decisions; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Open questions",
+            "value": "Sample meeting content for open questions; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Owners and actions",
+            "value": "Sample meeting content for owners and actions; verify facts before publication.",
             "inline": false
           },
           {
@@ -262,7 +470,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · Meeting notes · rev preview-v2"
         }
@@ -272,6 +480,15 @@
   {
     "channel_id": "1582653986459095100",
     "channel_name": "off-topic",
+    "outline": {
+      "template": "Team",
+      "suggested_sections": [
+        "Update",
+        "Owner",
+        "Next step"
+      ],
+      "color": 3500168
+    },
     "embeds": [
       {
         "title": "Delivery or Die · Off Topic",
@@ -279,8 +496,18 @@
         "color": 3500168,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this off-topic channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "Update",
+            "value": "Sample team content for update; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Owner",
+            "value": "Sample team content for owner; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Next step",
+            "value": "Sample team content for next step; verify facts before publication.",
             "inline": false
           },
           {
@@ -289,7 +516,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · Team update · rev preview-v2"
         }
@@ -299,6 +526,15 @@
   {
     "channel_id": "1582653992515805196",
     "channel_name": "gameplay-design",
+    "outline": {
+      "template": "Gameplay",
+      "suggested_sections": [
+        "Core loop",
+        "Player choices",
+        "Open design questions"
+      ],
+      "color": 2655834
+    },
     "embeds": [
       {
         "title": "Delivery or Die · Gameplay Design",
@@ -306,8 +542,18 @@
         "color": 2655834,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this gameplay-design channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "Core loop",
+            "value": "Sample gameplay content for core loop; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Player choices",
+            "value": "Sample gameplay content for player choices; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Open design questions",
+            "value": "Sample gameplay content for open design questions; verify facts before publication.",
             "inline": false
           },
           {
@@ -316,7 +562,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · Gameplay · rev preview-v2"
         }
@@ -326,6 +572,15 @@
   {
     "channel_id": "1582653996227764324",
     "channel_name": "delivery-and-progression",
+    "outline": {
+      "template": "Deliveries and progression",
+      "suggested_sections": [
+        "Delivery flow",
+        "Progression",
+        "Balance questions"
+      ],
+      "color": 2655834
+    },
     "embeds": [
       {
         "title": "Delivery or Die · Delivery And Progression",
@@ -333,8 +588,18 @@
         "color": 2655834,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this delivery-and-progression channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "Delivery flow",
+            "value": "Sample deliveries and progression content for delivery flow; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Progression",
+            "value": "Sample deliveries and progression content for progression; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Balance questions",
+            "value": "Sample deliveries and progression content for balance questions; verify facts before publication.",
             "inline": false
           },
           {
@@ -343,7 +608,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · Deliveries & progression · rev preview-v2"
         }
@@ -353,6 +618,15 @@
   {
     "channel_id": "1582653999251857428",
     "channel_name": "combat-and-bosses",
+    "outline": {
+      "template": "Combat",
+      "suggested_sections": [
+        "Encounter goal",
+        "Mechanics",
+        "Playtest focus"
+      ],
+      "color": 12011335
+    },
     "embeds": [
       {
         "title": "Delivery or Die · Combat And Bosses",
@@ -360,8 +634,18 @@
         "color": 12011335,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this combat-and-bosses channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "Encounter goal",
+            "value": "Sample combat content for encounter goal; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Mechanics",
+            "value": "Sample combat content for mechanics; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Playtest focus",
+            "value": "Sample combat content for playtest focus; verify facts before publication.",
             "inline": false
           },
           {
@@ -370,7 +654,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · Combat & bosses · rev preview-v2"
         }
@@ -380,6 +664,15 @@
   {
     "channel_id": "1582654001520844853",
     "channel_name": "world-and-lore",
+    "outline": {
+      "template": "World and lore",
+      "suggested_sections": [
+        "Setting",
+        "Narrative hook",
+        "Canon status"
+      ],
+      "color": 7691418
+    },
     "embeds": [
       {
         "title": "Delivery or Die · World And Lore",
@@ -387,8 +680,18 @@
         "color": 7691418,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this world-and-lore channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "Setting",
+            "value": "Sample world and lore content for setting; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Narrative hook",
+            "value": "Sample world and lore content for narrative hook; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Canon status",
+            "value": "Sample world and lore content for canon status; verify facts before publication.",
             "inline": false
           },
           {
@@ -397,7 +700,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · World & lore · rev preview-v2"
         }
@@ -407,6 +710,15 @@
   {
     "channel_id": "1582654005102772224",
     "channel_name": "ideas-and-suggestions",
+    "outline": {
+      "template": "Ideas",
+      "suggested_sections": [
+        "Idea",
+        "Player value",
+        "Open questions"
+      ],
+      "color": 2655834
+    },
     "embeds": [
       {
         "title": "Delivery or Die · Ideas And Suggestions",
@@ -414,8 +726,18 @@
         "color": 2655834,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this ideas-and-suggestions channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "Idea",
+            "value": "Sample ideas content for idea; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Player value",
+            "value": "Sample ideas content for player value; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Open questions",
+            "value": "Sample ideas content for open questions; verify facts before publication.",
             "inline": false
           },
           {
@@ -424,7 +746,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · Ideas · rev preview-v2"
         }
@@ -434,6 +756,16 @@
   {
     "channel_id": "1582654010832330852",
     "channel_name": "programming",
+    "outline": {
+      "template": "Technical",
+      "suggested_sections": [
+        "Change",
+        "Impact",
+        "Validation",
+        "Next step"
+      ],
+      "color": 3500168
+    },
     "embeds": [
       {
         "title": "Delivery or Die · Programming",
@@ -441,8 +773,23 @@
         "color": 3500168,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this programming channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "Change",
+            "value": "Sample technical content for change; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Impact",
+            "value": "Sample technical content for impact; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Validation",
+            "value": "Sample technical content for validation; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Next step",
+            "value": "Sample technical content for next step; verify facts before publication.",
             "inline": false
           },
           {
@@ -451,7 +798,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · Technical update · rev preview-v2"
         }
@@ -461,6 +808,16 @@
   {
     "channel_id": "1582654013503963239",
     "channel_name": "multiplayer",
+    "outline": {
+      "template": "Technical",
+      "suggested_sections": [
+        "Change",
+        "Impact",
+        "Validation",
+        "Next step"
+      ],
+      "color": 3500168
+    },
     "embeds": [
       {
         "title": "Delivery or Die · Multiplayer",
@@ -468,8 +825,23 @@
         "color": 3500168,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this multiplayer channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "Change",
+            "value": "Sample technical content for change; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Impact",
+            "value": "Sample technical content for impact; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Validation",
+            "value": "Sample technical content for validation; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Next step",
+            "value": "Sample technical content for next step; verify facts before publication.",
             "inline": false
           },
           {
@@ -478,7 +850,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · Technical update · rev preview-v2"
         }
@@ -488,6 +860,15 @@
   {
     "channel_id": "1582654017723568158",
     "channel_name": "art-and-animation",
+    "outline": {
+      "template": "Team",
+      "suggested_sections": [
+        "Update",
+        "Owner",
+        "Next step"
+      ],
+      "color": 3500168
+    },
     "embeds": [
       {
         "title": "Delivery or Die · Art And Animation",
@@ -495,8 +876,18 @@
         "color": 3500168,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this art-and-animation channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "Update",
+            "value": "Sample team content for update; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Owner",
+            "value": "Sample team content for owner; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Next step",
+            "value": "Sample team content for next step; verify facts before publication.",
             "inline": false
           },
           {
@@ -505,7 +896,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · Team update · rev preview-v2"
         }
@@ -515,6 +906,16 @@
   {
     "channel_id": "1582654020764303511",
     "channel_name": "ui-ux",
+    "outline": {
+      "template": "Technical",
+      "suggested_sections": [
+        "Change",
+        "Impact",
+        "Validation",
+        "Next step"
+      ],
+      "color": 3500168
+    },
     "embeds": [
       {
         "title": "Delivery or Die · Ui Ux",
@@ -522,8 +923,23 @@
         "color": 3500168,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this ui-ux channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "Change",
+            "value": "Sample technical content for change; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Impact",
+            "value": "Sample technical content for impact; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Validation",
+            "value": "Sample technical content for validation; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Next step",
+            "value": "Sample technical content for next step; verify facts before publication.",
             "inline": false
           },
           {
@@ -532,7 +948,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · Technical update · rev preview-v2"
         }
@@ -542,6 +958,16 @@
   {
     "channel_id": "1582654023327293523",
     "channel_name": "audio",
+    "outline": {
+      "template": "Technical",
+      "suggested_sections": [
+        "Change",
+        "Impact",
+        "Validation",
+        "Next step"
+      ],
+      "color": 3500168
+    },
     "embeds": [
       {
         "title": "Delivery or Die · Audio",
@@ -549,8 +975,23 @@
         "color": 3500168,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this audio channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "Change",
+            "value": "Sample technical content for change; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Impact",
+            "value": "Sample technical content for impact; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Validation",
+            "value": "Sample technical content for validation; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Next step",
+            "value": "Sample technical content for next step; verify facts before publication.",
             "inline": false
           },
           {
@@ -559,7 +1000,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · Technical update · rev preview-v2"
         }
@@ -569,6 +1010,16 @@
   {
     "channel_id": "1582654029073358890",
     "channel_name": "build-releases",
+    "outline": {
+      "template": "Team",
+      "suggested_sections": [
+        "Build",
+        "Changes",
+        "Validation",
+        "Known issues"
+      ],
+      "color": 3500168
+    },
     "embeds": [
       {
         "title": "Delivery or Die · Build Releases",
@@ -576,8 +1027,23 @@
         "color": 3500168,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this build-releases channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "Build",
+            "value": "Sample team content for build; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Changes",
+            "value": "Sample team content for changes; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Validation",
+            "value": "Sample team content for validation; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Known issues",
+            "value": "Sample team content for known issues; verify facts before publication.",
             "inline": false
           },
           {
@@ -586,7 +1052,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · Team update · rev preview-v2"
         }
@@ -596,6 +1062,16 @@
   {
     "channel_id": "1582654031753511003",
     "channel_name": "bug-reports",
+    "outline": {
+      "template": "Team",
+      "suggested_sections": [
+        "Issue",
+        "Reproduction",
+        "Impact",
+        "Owner"
+      ],
+      "color": 3500168
+    },
     "embeds": [
       {
         "title": "Delivery or Die · Bug Reports",
@@ -603,8 +1079,23 @@
         "color": 3500168,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this bug-reports channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "Issue",
+            "value": "Sample team content for issue; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Reproduction",
+            "value": "Sample team content for reproduction; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Impact",
+            "value": "Sample team content for impact; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Owner",
+            "value": "Sample team content for owner; verify facts before publication.",
             "inline": false
           },
           {
@@ -613,7 +1104,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · Team update · rev preview-v2"
         }
@@ -623,6 +1114,15 @@
   {
     "channel_id": "1582654034710630550",
     "channel_name": "playtest-feedback",
+    "outline": {
+      "template": "Team",
+      "suggested_sections": [
+        "Observation",
+        "Player impact",
+        "Suggested follow-up"
+      ],
+      "color": 3500168
+    },
     "embeds": [
       {
         "title": "Delivery or Die · Playtest Feedback",
@@ -630,8 +1130,18 @@
         "color": 3500168,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this playtest-feedback channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "Observation",
+            "value": "Sample team content for observation; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Player impact",
+            "value": "Sample team content for player impact; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Suggested follow-up",
+            "value": "Sample team content for suggested follow-up; verify facts before publication.",
             "inline": false
           },
           {
@@ -640,7 +1150,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · Team update · rev preview-v2"
         }
@@ -650,6 +1160,15 @@
   {
     "channel_id": "1582829122751823992",
     "channel_name": "jira-approvals",
+    "outline": {
+      "template": "Approval notice",
+      "suggested_sections": [
+        "Proposal",
+        "Review path",
+        "Status"
+      ],
+      "color": 14259236
+    },
     "embeds": [
       {
         "title": "Delivery or Die · Jira Approvals",
@@ -657,8 +1176,18 @@
         "color": 14259236,
         "fields": [
           {
-            "name": "What belongs here",
-            "value": "Use this jira-approvals channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "name": "Proposal",
+            "value": "Sample approval notice content for proposal; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Review path",
+            "value": "Sample approval notice content for review path; verify facts before publication.",
+            "inline": false
+          },
+          {
+            "name": "Status",
+            "value": "Sample approval notice content for status; verify facts before publication.",
             "inline": false
           },
           {
@@ -667,7 +1196,7 @@
             "inline": false
           }
         ],
-        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "timestamp": "2026-12-17T04:33:25.674251+00:00",
         "footer": {
           "text": "Delivery or Die · Approval notice · rev preview-v2"
         }

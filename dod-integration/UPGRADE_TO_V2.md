@@ -25,7 +25,7 @@ Approval/rejection cards show reviewer, status and result. The durable audit tab
 
 ## Rich Discord cards
 
-`preview_discord_card` is a dry run: it resolves and authorizes a channel but sends nothing. `publish_discord_card` publishes or updates a card series, keyed by a lowercase `post_key` within a stable channel ID. Both tools require the existing GitHub OAuth allowlist. `publish_discord_card` is a Discord-only action and cannot execute Jira/Confluence writes.
+`discord_card_template` returns the suggested section outline and style for an authorized channel. The outlines distinguish project overview, links, roadmap, announcements, meetings, gameplay, deliveries/progression, combat, world/lore, technical and team updates. `preview_discord_card` is a dry run: it resolves and authorizes a channel but sends nothing. `publish_discord_card` publishes or updates a card series, keyed by a lowercase `post_key` within a stable channel ID. All three tools require the existing GitHub OAuth allowlist. `publish_discord_card` is a Discord-only action and cannot execute Jira/Confluence writes.
 
 | Parameter | Meaning |
 | --- | --- |

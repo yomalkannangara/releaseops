@@ -13,6 +13,7 @@ from .operations import validate_action
 from .ollama import summarize
 from .history_policy import HistoryPolicy, resolve_channel_reference
 from .discord_actions import DiscordActions, notify_proposal
+from .rich_content import template_outline
 
 if not (CFG.public_base_url.startswith('https://') and CFG.github_client_id and
         CFG.github_client_secret and CFG.github_allowlist):
@@ -163,6 +164,17 @@ def preview_discord_card(channel:str,post_key:str,title:str,description:str,
     authorized()
     return DiscordActions().rich_post(channel,post_key,title,description,sections,links,
         thumbnail_url,image_url,image_description,revision,image_base64,image_filename,dry_run=True)
+
+
+@mcp.tool()
+def discord_card_template(channel:str)->dict:
+    """Read the card outline for one authorized public DOD channel; no message is posted."""
+    authorized()
+    with DiscordActions() as actions:
+        actions.refresh()
+        target=actions.channel(channel)
+        return {'channel_id':str(target['id']), 'channel_name':target['name'],
+                **template_outline(target['name'])}
 
 
 @mcp.tool()
