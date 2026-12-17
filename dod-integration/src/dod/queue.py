@@ -48,9 +48,13 @@ def enqueue(action: str, payload: dict, actor: str) -> int:
     if len(encoded) > 16000:
         raise ValueError('Proposal too long (16 KB limit)')
     with connection() as db:
+        db.execute('BEGIN IMMEDIATE')
         row = db.execute('INSERT INTO pending(action,payload,submitted_by,created_at) VALUES (?,?,?,?)',
                          (action, encoded, actor[:160], datetime.now(timezone.utc).isoformat()))
-        return int(row.lastrowid)
+        proposal_id = int(row.lastrowid)
+        _audit(db, proposal_id, actor[:160], 'staged')
+        db.execute('COMMIT')
+        return proposal_id
 
 
 def pending(limit=20):
