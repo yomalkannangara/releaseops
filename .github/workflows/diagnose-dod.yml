@@ -2,6 +2,12 @@ name: Diagnose Delivery or Die on Oracle (read only)
 
 on:
   workflow_dispatch:
+    inputs:
+      verify_integrations:
+        description: 'Check Discord approval command registration and read Jira/Confluence using the VM config'
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -12,7 +18,9 @@ concurrency:
 
 jobs:
   diagnose:
-    if: github.ref == 'refs/heads/main' && github.actor == 'yomalkannangara'
+    if: >-
+      github.ref == 'refs/heads/main' && github.actor == 'yomalkannangara' &&
+      github.triggering_actor == 'yomalkannangara'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -20,6 +28,8 @@ jobs:
     steps:
       - name: Check out diagnostic script
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Report production secret key presence only
         env:
@@ -57,6 +67,21 @@ jobs:
             -o ConnectTimeout=10 \
             "ubuntu@${DEPLOY_HOST}" \
             'python3 - --remote' < .github/scripts/dod_diagnostics.py
+
+      - name: Verify Discord and Atlassian read access from the VM
+        if: inputs.verify_integrations
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          set -euo pipefail
+          ssh -i "$RUNNER_TEMP/dod-diagnostic-ssh/key" \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$RUNNER_TEMP/dod-diagnostic-ssh/known_hosts" \
+            -o BatchMode=yes \
+            -o ConnectTimeout=10 \
+            "ubuntu@${DEPLOY_HOST}" \
+            'python3 - --verify-integrations' < .github/scripts/dod_diagnostics.py
 
       - name: Remove temporary SSH key
         if: always()

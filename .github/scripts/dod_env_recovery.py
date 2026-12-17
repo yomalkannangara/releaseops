@@ -17,44 +17,17 @@ from cryptography.hazmat.primitives.asymmetric import x25519
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
-from dod_diagnostics import CORE, key_status, parse_env, validate_required
+from dod_diagnostics import validate_recovery_snapshot
+from dod_read_env_snapshot import MAX_BYTES
 
 MAGIC = b'DODENV1'
 AAD = b'dod-env-recovery-v1'
-OVERLAY_KEYS = (
-    'ENABLE_CHANNEL_HISTORY', 'DISCORD_HISTORY_MODE',
-    'DISCORD_ACTIONS_ENABLED', 'DISCORD_BLOCKED_CATEGORY_IDS',
-    'DISCORD_BLOCKED_CHANNEL_IDS', 'DISCORD_APPROVAL_CHANNEL_ID',
-)
-
-
-def raw_settings(text):
-    found = {}
-    for line in text.splitlines():
-        line = line.strip()
-        if line.startswith('export '):
-            line = line[7:].lstrip()
-        if line.startswith('#') or '=' not in line:
-            continue
-        key, value = line.split('=', 1)
-        if key.strip() in OVERLAY_KEYS:
-            found[key.strip()] = value
-    return found
-
-
-def merge_env(backup, current_secret):
-    original = parse_env(backup)
-    if not all(key_status(key, original) == 'set' for key in CORE):
-        raise ValueError('backup_missing_core_keys')
-    overlay = raw_settings(current_secret)
-    for key in OVERLAY_KEYS[:-1]:
-        if not overlay.get(key, '').strip():
-            raise ValueError('current_secret_missing_guard_keys')
-    merged = backup.rstrip('\n') + '\n' + '\n'.join(
-        f'{key}={overlay[key]}' for key in OVERLAY_KEYS if key in overlay) + '\n'
-    if not validate_required(merged):
-        raise ValueError('merged_env_invalid')
-    return merged.encode('utf-8')
+def checked_snapshot(data):
+    if not data or len(data) > MAX_BYTES or b'\x00' in data:
+        raise ValueError('invalid_snapshot_size_or_encoding')
+    if not validate_recovery_snapshot(data.decode('utf-8')):
+        raise ValueError('incomplete_snapshot')
+    return data
 
 
 def derive_key(shared):
@@ -112,15 +85,14 @@ def main():
             encoding=serialization.Encoding.Raw, format=serialization.PublicFormat.Raw)
         print(base64.b64encode(public_bytes).decode('ascii'))
     elif args.action == 'encrypt':
-        backup = sys.stdin.buffer.read().decode('utf-8')
-        merged = merge_env(backup, os.environ.get('DOD_ENV_FILE', ''))
-        write_exclusive(args.output, encrypt(merged, args.recipient_public_key))
+        snapshot = checked_snapshot(sys.stdin.buffer.read(MAX_BYTES + 1))
+        write_exclusive(args.output, encrypt(snapshot, args.recipient_public_key))
         print('Encrypted recovery artifact created; no plaintext artifact was saved.')
     else:
         private_key = Path(args.private_key).read_text(encoding='ascii').strip()
-        plaintext = decrypt(Path(args.artifact).read_bytes(), private_key)
-        if not validate_required(plaintext.decode('utf-8')):
-            raise ValueError('decrypted_env_invalid')
+        with Path(args.artifact).open('rb') as artifact:
+            sealed = artifact.read(MAX_BYTES + len(MAGIC) + 32 + 12 + 16 + 1)
+        plaintext = checked_snapshot(decrypt(sealed, private_key))
         result = subprocess.run(
             [args.gh, 'secret', 'set', 'DOD_ENV_FILE', '--env', 'production',
              '--repo', 'yomalkannangara/releaseops'],

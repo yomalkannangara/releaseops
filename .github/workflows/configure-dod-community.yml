@@ -1,0 +1,78 @@
+name: Apply Oracle community flag (Discord restart)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_discord_restart:
+        description: "Restart only dod-discord to apply the production environment variable"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dod-production-deployment
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    if: >-
+      github.ref == 'refs/heads/main' && github.actor == 'yomalkannangara' &&
+      github.triggering_actor == 'yomalkannangara' && github.run_attempt == '1' &&
+      inputs.confirm_discord_restart
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment:
+      name: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate the flag and prepare pinned SSH
+        env:
+          COMMUNITY_FLAG: ${{ vars.DOD_COMMUNITY_ENABLED }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          set -euo pipefail
+          case "$COMMUNITY_FLAG" in
+            true|false) ;;
+            *) echo '::error::Set the production environment variable DOD_COMMUNITY_ENABLED to true or false.'; exit 1 ;;
+          esac
+          for name in DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS DEPLOY_HOST; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing production SSH secret: $name"
+              exit 1
+            fi
+          done
+          umask 077
+          install -m 700 -d "$RUNNER_TEMP/dod-community-ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$RUNNER_TEMP/dod-community-ssh/key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$RUNNER_TEMP/dod-community-ssh/known_hosts"
+
+      - name: Check the current VM configuration and apply the Discord-only override
+        env:
+          COMMUNITY_FLAG: ${{ vars.DOD_COMMUNITY_ENABLED }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          set -euo pipefail
+          case "$COMMUNITY_FLAG" in true|false) ;; *) exit 1 ;; esac
+          connection=(
+            -i "$RUNNER_TEMP/dod-community-ssh/key"
+            -o IdentitiesOnly=yes
+            -o StrictHostKeyChecking=yes
+            -o UserKnownHostsFile="$RUNNER_TEMP/dod-community-ssh/known_hosts"
+            -o BatchMode=yes
+            -o ConnectTimeout=10
+            "ubuntu@${DEPLOY_HOST}"
+          )
+          ssh "${connection[@]}" 'python3 - --validate-remote-snapshot' < .github/scripts/dod_diagnostics.py
+          ssh "${connection[@]}" "bash -s -- $COMMUNITY_FLAG" < .github/scripts/dod_community_flag.sh
+
+      - name: Clean up SSH material
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/dod-community-ssh"
