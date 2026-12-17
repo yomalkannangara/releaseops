@@ -4,10 +4,15 @@ All Discord operations run via the bot token inside the configured guild.
 All channel reads/writes require the same team-visibility privacy policy.
 """
 import re
+import json
+import hashlib
+from datetime import datetime, timezone
 import httpx
 from .config import CFG
 from .history_policy import (HistoryPolicy, resolve_channel_reference,
     resolve_category_reference, authorize_category_for_creation, sensitive_name)
+from .queue import connection
+from .rich_content import render_post, content_digest, image_bytes
 
 BASE = 'https://discord.com/api/v10'
 CHANNEL_NAME = re.compile(r'^[a-z0-9][a-z0-9_-]{0,99}$')
@@ -56,6 +61,13 @@ class DiscordActions:
         guild = str(CFG.discord_guild)
         numeric = r'\d{15,22}'
         read_paths = {'/users/@me', f'/guilds/{guild}/channels', f'/guilds/{guild}/roles'}
+        upload = kwargs.pop('upload', None)
+        body = kwargs.get('json', {})
+        rich = (isinstance(body, dict) and body.get('allowed_mentions') == {'parse': []} and
+                isinstance(body.get('embeds'), list) and len(body['embeds']) == 1 and
+                isinstance(body['embeds'][0], dict) and
+                set(body['embeds'][0]).issubset({'title','description','color','fields','footer','timestamp','thumbnail','image'}) and
+                (not body.get('attachments') or isinstance(body['attachments'], list)))
         safe = (method == 'GET' and (path in read_paths or
                 re.fullmatch(rf'/channels/{numeric}/messages/{numeric}', path)))
         safe = safe or (method == 'POST' and path == f'/guilds/{guild}/channels' and
@@ -64,14 +76,28 @@ class DiscordActions:
         safe = safe or (method == 'POST' and re.fullmatch(rf'/channels/{numeric}/messages', path) and
                         set(kwargs.get('json', {})) == {'content', 'allowed_mentions'} and
                         kwargs['json']['allowed_mentions'] == {'parse': []})
+        safe = safe or (method == 'POST' and re.fullmatch(rf'/channels/{numeric}/messages', path) and rich and
+                        set(body).issubset({'embeds','allowed_mentions','nonce','enforce_nonce','attachments'}) and
+                        body.get('enforce_nonce') is True and isinstance(body.get('nonce'), str) and len(body['nonce']) <= 25)
         safe = safe or (method == 'PATCH' and re.fullmatch(rf'/channels/{numeric}', path) and
                         set(kwargs.get('json', {})) == {'name'})
         safe = safe or (method == 'PATCH' and re.fullmatch(rf'/channels/{numeric}/messages/{numeric}', path) and
                         set(kwargs.get('json', {})) == {'content', 'allowed_mentions'} and
                         kwargs['json']['allowed_mentions'] == {'parse': []})
+        safe = safe or (method == 'PATCH' and re.fullmatch(rf'/channels/{numeric}/messages/{numeric}', path) and rich and
+                        set(body).issubset({'embeds','allowed_mentions','attachments'}))
+        if upload and not (rich and method == 'POST' and body.get('attachments') == [
+                {'id': '0', 'filename': upload[0], 'description': upload[2]}]):
+            safe = False
         if not safe:
             raise PermissionError('Discord API operation is not allowed')
-        response = self.client.request(method, BASE + path, headers=self.headers, **kwargs)
+        if upload:
+            payload = kwargs.pop('json')
+            response = self.client.request(method, BASE + path, headers=self.headers,
+                data={'payload_json': json.dumps(payload, ensure_ascii=False)},
+                files={'files[0]': (upload[0], upload[1])}, **kwargs)
+        else:
+            response = self.client.request(method, BASE + path, headers=self.headers, **kwargs)
         response.raise_for_status()
         return response.json() if response.content else {}
 
@@ -174,6 +200,96 @@ class DiscordActions:
             updated = self._call('PATCH', f"/channels/{target['id']}", json={'name':new_name})
             return {'channel_id':str(updated['id']), 'name':updated['name'], 'status':'renamed'}
 
+    def rich_post(self, channel: str, post_key: str, title: str, description: str,
+                  sections: list[dict] | None = None, links: list[dict] | None = None,
+                  thumbnail_url: str = '', image_url: str = '', image_description: str = '',
+                  revision: str = '', image_base64: str = '', image_filename: str = '', dry_run: bool = True):
+        """Preview or publish one versioned card series; never silently duplicate posts."""
+        if not re.fullmatch(r'[a-z0-9._-]{1,80}', post_key or ''):
+            raise ValueError('post_key must be 1-80 lowercase letters, digits, dot, dash or underscore')
+        if bool(image_base64) != bool(image_filename):
+            raise ValueError('An attached image requires both base64 content and filename')
+        upload = image_bytes(image_base64, image_filename) if image_base64 else None
+        with self:
+            self.refresh()
+            target = self.channel(channel)
+            embeds = render_post(channel_name=target['name'], title=title, description=description,
+                sections=sections, links=links, thumbnail_url=thumbnail_url, image_url=image_url,
+                image_description=image_description, revision=revision, image_filename=image_filename)
+            digest = content_digest(embeds)
+            if upload:
+                digest = hashlib.sha256((digest + hashlib.sha256(upload[0]).hexdigest()).encode()).hexdigest()
+            if dry_run:
+                return {'status':'preview', 'channel_id':str(target['id']), 'post_key':post_key,
+                        'message_count':len(embeds), 'content_sha256':digest, 'embeds':embeds,
+                        'image_attachment':{'filename':image_filename,'bytes':len(upload[0])} if upload else None}
+            # Recheck the stable channel ID immediately before any state transition or API call.
+            target = self.recheck_channel(target['id'])
+            cid = str(target['id'])
+            with connection() as db:
+                db.execute('BEGIN IMMEDIATE')
+                old = db.execute('SELECT * FROM rich_posts WHERE channel_id=? AND post_key=?', (cid, post_key)).fetchone()
+                if old and old['state'] != 'published':
+                    db.execute('ROLLBACK')
+                    raise RuntimeError('Previous publication is uncertain; reconcile message IDs before retrying')
+                if old and old['content_sha256'] == digest:
+                    db.execute('COMMIT')
+                    return {'status':'unchanged','channel_id':cid,'message_ids':json.loads(old['message_ids']),
+                            'content_sha256':digest}
+                if old and len(json.loads(old['message_ids'])) != len(embeds):
+                    db.execute('ROLLBACK')
+                    raise ValueError('Message count changed; use a new post_key to avoid orphaned messages')
+                if old and old['image_filename']:
+                    db.execute('ROLLBACK')
+                    raise ValueError('Attached-image cards require a new post_key for changes')
+                if old and upload:
+                    db.execute('ROLLBACK')
+                    raise ValueError('Attached image replacement requires a new post_key')
+                now = datetime.now(timezone.utc).isoformat()
+                if old:
+                    db.execute("UPDATE rich_posts SET state='updating',updated_at=? WHERE channel_id=? AND post_key=?", (now,cid,post_key))
+                else:
+                    db.execute('INSERT INTO rich_posts VALUES (?,?,?,?,?,?,?,?)',
+                               (cid, post_key, '[]', digest, revision, 'sending', image_filename, now))
+                db.execute('COMMIT')
+            message_ids = json.loads(old['message_ids']) if old else []
+            try:
+                for index, embed in enumerate(embeds):
+                    self.recheck_channel(cid)
+                    body = {'embeds':[embed], 'allowed_mentions':{'parse':[]}}
+                    if old:
+                        mid = message_ids[index]
+                        msg = self._call('GET', f'/channels/{cid}/messages/{mid}')
+                        if str(msg.get('author',{}).get('id')) != self.bot_user_id:
+                            raise PermissionError('Only this bot’s own messages can be edited')
+                        # Retain existing attachment metadata when editing an image card.
+                        if msg.get('attachments'):
+                            body['attachments'] = [{'id':str(a['id']), 'filename':a['filename'],
+                                                    'description':a.get('description') or ''} for a in msg['attachments']]
+                        self.recheck_channel(cid)
+                        self._call('PATCH', f'/channels/{cid}/messages/{mid}', json=body)
+                    else:
+                        body['nonce'] = hashlib.sha256(f'{cid}:{post_key}:{index}'.encode()).hexdigest()[:25]
+                        body['enforce_nonce'] = True
+                        file = None
+                        if upload and index == len(embeds) - 1:
+                            body['attachments'] = [{'id':'0','filename':upload[1], 'description':image_description}]
+                            file = (upload[1], upload[0], image_description)
+                        result = self._call('POST', f'/channels/{cid}/messages', json=body, upload=file)
+                        message_ids.append(str(result['id']))
+                        # Durable progress supports recovery without re-posting after a later failure.
+                        with connection() as db:
+                            db.execute('UPDATE rich_posts SET message_ids=? WHERE channel_id=? AND post_key=?',
+                                       (json.dumps(message_ids),cid,post_key))
+                with connection() as db:
+                    db.execute("UPDATE rich_posts SET message_ids=?,content_sha256=?,revision=?,state='published',updated_at=? WHERE channel_id=? AND post_key=?",
+                        (json.dumps(message_ids), digest, revision, datetime.now(timezone.utc).isoformat(), cid, post_key))
+                return {'status':'updated' if old else 'published','channel_id':cid,'message_ids':message_ids,
+                        'content_sha256':digest}
+            except Exception:
+                # Fail closed. Do not risk duplicate messages after an uncertain remote outcome.
+                raise
+
 
 def notify_proposal(proposal_id: int, action: str) -> str:
     """Best-effort, non-sensitive notification; staged Jira/Confluence writes still need /approve.
@@ -182,7 +298,8 @@ def notify_proposal(proposal_id: int, action: str) -> str:
     """
     try:
         content = (f'📋 **DOD proposal #{int(proposal_id)}** ({action}) is awaiting review. '
-                   f'An authorized reviewer can run `/review id:{int(proposal_id)}` then '
+                   f'An authorized reviewer can run `/review id:{int(proposal_id)}`, '
+                   f'`/acknowledge id:{int(proposal_id)}`, then '
                    f'`/approve id:{int(proposal_id)}` or `/reject id:{int(proposal_id)}`. '
                    'No Jira/Confluence changes have been made.')
         channel_id = CFG.approval_channel_id

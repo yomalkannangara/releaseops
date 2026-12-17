@@ -25,6 +25,7 @@ class Config:
     discord_app: int = int(os.getenv('DISCORD_APPLICATION_ID', '0'))
     team_ids: frozenset[int] = frozenset(ids('TEAM_USER_IDS'))
     approver_ids: frozenset[int] = frozenset(ids('APPROVER_USER_IDS'))
+    approver_role_ids: frozenset[int] = frozenset(ids('DISCORD_APPROVER_ROLE_IDS'))
     history_enabled: bool = os.getenv('ENABLE_CHANNEL_HISTORY', 'false').lower() == 'true'
     allowed_channel_ids: frozenset[int] = frozenset(ids('DISCORD_ALLOWED_CHANNEL_IDS'))
     history_mode: str = os.getenv('DISCORD_HISTORY_MODE', 'allowlist').lower().strip()

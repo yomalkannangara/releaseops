@@ -1,5 +1,7 @@
 # Delivery or Die — Discord bot + ChatGPT MCP integration
 
+For reviewer cards, Developer-role approval access, safe rich Discord embeds and the later canary procedure, see [Discord UI v2 review guide](UPGRADE_TO_V2.md).
+
 **Free-first · Windows · Python 3.11+ · Uses the existing DOD Setup Helper bot**
 
 This is a self-hosted **two-part** integration; installing it does **not** automatically connect a custom app to your ChatGPT account. It does not create a new Discord server or channels. It also does not repair previous Discord permissions: the bot has to be able to see and respond in at least one channel.
