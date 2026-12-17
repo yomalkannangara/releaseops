@@ -129,7 +129,14 @@ def journal_report(service):
     exceptions = []
     reasons = set()
     traceback_count = 0
+    preview_failures = []
     for line in result.stdout.splitlines():
+        preview = re.search(
+            r'Oracle preview failure kind=(welcome|boost) '
+            r'stage=(acknowledge|acknowledge_error|authorize|render|upload|error_edit|error_followup) '
+            r'error=([A-Za-z_][A-Za-z0-9_]{0,63}) interaction=[0-9]{1,30}$', line)
+        if preview and service == 'dod-discord':
+            preview_failures.append(':'.join(preview.groups()))
         if line.startswith('Traceback (most recent call last)'):
             traceback_count += 1
             frames = []
@@ -153,6 +160,21 @@ def journal_report(service):
     print(f'{service} exception_types={",".join(dict.fromkeys(exceptions[-8:])) or "none"}')
     print(f'{service} last_traceback_frames={",".join(frames[-8:]) or "none"}')
     print(f'{service} classified_reasons={",".join(sorted(reasons)) or "none"}')
+    if service == 'dod-discord':
+        print(f'{service} preview_failure_count={len(preview_failures)}')
+        print(f'{service} last_preview_failure={preview_failures[-1] if preview_failures else "none"}')
+
+
+def artwork_report():
+    for kind, filename in (('welcome', 'welcome_banner.png'), ('boost', 'boost_banner.png')):
+        path = APP / 'src' / 'dod' / 'assets' / filename
+        try:
+            with path.open('rb') as artwork:
+                signature = artwork.read(8)
+            valid = signature == b'\x89PNG\r\n\x1a\n' and 8 < path.stat().st_size <= 8 * 1024 * 1024
+        except OSError:
+            valid = False
+        print(f'deployed_artwork_{kind}={"valid_png" if valid else "missing_or_invalid"}')
 
 
 def remote_report():
@@ -172,6 +194,7 @@ def remote_report():
                         all(key_status(key, parse_env(text)) == 'set' for key in CORE)), None)
     print(f'complete_core_backup={recoverable or "none"}')
     print(f'python_venv={"present" if (APP / ".venv/bin/python").is_file() else "missing"}')
+    artwork_report()
     for service in ('dod-mcp', 'dod-discord', 'dod-ngrok'):
         service_report(service)
         journal_report(service)

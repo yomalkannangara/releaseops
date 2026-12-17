@@ -51,8 +51,10 @@ def card(title, fields, color=0xE59826, *, at=None):
     return embed
 
 
-def announcement(kind, member, *, preview=False):
-    guild = member.guild
+def announcement(kind, member, *, preview=False, guild=None):
+    guild = guild or getattr(member, 'guild', None)
+    if guild is None:
+        raise ValueError('Announcement guild is unavailable')
     who = 'Courier (preview)' if preview else member.mention
     embed = discord.Embed(timestamp=discord.utils.utcnow())
     view = None
@@ -74,9 +76,15 @@ def announcement(kind, member, *, preview=False):
         count = guild.premium_subscription_count
         if count is not None:
             embed.add_field(name='Server boosts', value=f'{count:,}')
-        if member.premium_since:
-            embed.add_field(name='Boosting since', value=discord.utils.format_dt(member.premium_since, 'D'))
-    embed.set_thumbnail(url=str(member.display_avatar.with_size(128)))
+        premium_since = getattr(member, 'premium_since', None)
+        if premium_since:
+            embed.add_field(name='Boosting since', value=discord.utils.format_dt(premium_since, 'D'))
+    avatar = getattr(member, 'display_avatar', None)
+    if avatar is not None:
+        try:
+            embed.set_thumbnail(url=str(avatar.with_size(128)))
+        except (AttributeError, TypeError, ValueError):
+            pass
     embed.set_footer(text='Delivery or Die • Deliver. Survive. Thrive.')
     filename, description = ART[kind]
     embed.set_image(url=f'attachment://{filename}')
@@ -257,16 +265,55 @@ class Community(commands.Cog):
         await self.preview(inter, 'boost')
 
     async def preview(self, inter, kind):
-        await inter.response.defer(ephemeral=True, thinking=True)
-        if not await self.admin(inter):
-            return await self.reply(inter, 'A server administrator in an ordinary team channel is required.')
         try:
-            embed, file, view = announcement(kind, inter.user, preview=True)
+            await inter.response.defer(ephemeral=True, thinking=True)
+        except Exception as exc:
+            self.preview_failure(inter, kind, 'acknowledge', exc)
+            try:
+                if inter.response.is_done():
+                    await self.preview_error(inter, kind, 'Preview could not be acknowledged. Please try again.')
+                else:
+                    await inter.response.send_message('Preview could not be acknowledged. Please try again.',
+                                                      ephemeral=True, allowed_mentions=NO_MENTIONS)
+            except Exception as reply_exc:
+                self.preview_failure(inter, kind, 'acknowledge_error', reply_exc)
+            return
+        try:
+            if not await asyncio.wait_for(self.admin(inter), timeout=8):
+                return await self.preview_error(inter, kind, 'A server administrator in an ordinary team channel is required.')
+        except Exception as exc:
+            self.preview_failure(inter, kind, 'authorize', exc)
+            return await self.preview_error(inter, kind, 'Preview authorization could not be checked. Please try again.')
+        try:
+            embed, file, view = announcement(kind, inter.user, preview=True, guild=inter.guild)
+        except Exception as exc:
+            self.preview_failure(inter, kind, 'render', exc)
+            return await self.preview_error(inter, kind, 'Preview artwork or member details are unavailable. Please try again.')
+        try:
             with closing(file):
-                await inter.followup.send(embed=embed, file=file, view=view, ephemeral=True, allowed_mentions=NO_MENTIONS)
-        except (discord.HTTPException, OSError) as exc:
-            LOGGER.warning('Oracle preview stopped (%s)', type(exc).__name__)
-            await self.reply(inter, 'Preview unavailable. Check the artwork and bot attachment permissions.')
+                await asyncio.wait_for(inter.edit_original_response(
+                    embed=embed, attachments=[file], view=view, allowed_mentions=NO_MENTIONS), timeout=20)
+        except Exception as exc:
+            self.preview_failure(inter, kind, 'upload', exc)
+            await self.preview_error(inter, kind, 'Preview upload failed. Check the artwork and bot attachment permissions.')
+
+    def preview_failure(self, inter, kind, stage, exc):
+        LOGGER.warning('Oracle preview failure kind=%s stage=%s error=%s interaction=%s',
+                       kind, stage, type(exc).__name__, getattr(inter, 'id', 'unknown'))
+
+    async def preview_error(self, inter, kind, message):
+        try:
+            await asyncio.wait_for(inter.edit_original_response(
+                content=message, embed=None, attachments=[], view=None,
+                allowed_mentions=NO_MENTIONS), timeout=8)
+            return
+        except Exception as exc:
+            self.preview_failure(inter, kind, 'error_edit', exc)
+        try:
+            await asyncio.wait_for(inter.followup.send(
+                message, ephemeral=True, allowed_mentions=NO_MENTIONS), timeout=8)
+        except Exception as exc:
+            self.preview_failure(inter, kind, 'error_followup', exc)
 
     @tasks.loop(seconds=15)
     async def approval_feed(self):

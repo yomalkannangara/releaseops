@@ -41,6 +41,8 @@ jobs:
 
           for file in \
             dod-integration/requirements.txt \
+            dod-integration/src/dod/assets/welcome_banner.png \
+            dod-integration/src/dod/assets/boost_banner.png \
             dod-integration/linux/INSTALL_SERVICES.sh \
             dod-integration/linux/INSTALL_ORACLE_UBUNTU.sh
           do
