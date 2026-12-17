@@ -155,6 +155,28 @@ def edit_discord_message(channel:str,message_id:str,content:str)->dict:
 
 
 @mcp.tool()
+def preview_discord_card(channel:str,post_key:str,title:str,description:str,
+                         sections:list[dict]|None=None,links:list[dict]|None=None,
+                         thumbnail_url:str='',image_url:str='',image_description:str='',
+                         revision:str='',image_base64:str='',image_filename:str='')->dict:
+    """Dry-run a structured embed series in a permitted public DOD channel. No post is sent."""
+    authorized()
+    return DiscordActions().rich_post(channel,post_key,title,description,sections,links,
+        thumbnail_url,image_url,image_description,revision,image_base64,image_filename,dry_run=True)
+
+
+@mcp.tool()
+def publish_discord_card(channel:str,post_key:str,title:str,description:str,
+                         sections:list[dict]|None=None,links:list[dict]|None=None,
+                         thumbnail_url:str='',image_url:str='',image_description:str='',
+                         revision:str='',image_base64:str='',image_filename:str='')->dict:
+    """Publish/update a versioned bot-owned card in a permitted public DOD channel. Discord-only; no Atlassian write."""
+    authorized()
+    return DiscordActions().rich_post(channel,post_key,title,description,sections,links,
+        thumbnail_url,image_url,image_description,revision,image_base64,image_filename,dry_run=False)
+
+
+@mcp.tool()
 def rename_discord_channel(channel:str,new_name:str)->dict:
     """Rename an authorized public text channel (never Administration/private channels)."""
     authorized()
@@ -174,7 +196,7 @@ def _propose(action,payload):
     ident=enqueue(action,payload,'mcp:github:'+actor)
     notice=notify_proposal(ident, action)
     return {'proposal_id':ident,'status':'pending_discord_approval','discord_notification':notice,
-            'message':f'No Jira/Confluence data changed. Server owner or authorized reviewer must run /review id:{ident}, then /approve id:{ident} in Discord.'}
+            'message':f'No Jira/Confluence data changed. Server owner or authorized reviewer must inspect /review id:{ident}, acknowledge the exact payload, then /approve id:{ident} in Discord.'}
 
 
 @mcp.tool()

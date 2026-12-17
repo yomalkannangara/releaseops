@@ -1,0 +1,677 @@
+[
+  {
+    "channel_id": "1582649272682151948",
+    "channel_name": "general",
+    "embeds": [
+      {
+        "title": "Delivery or Die · General",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 3500168,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this general channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · Team update · rev preview-v2"
+        }
+      }
+    ]
+  },
+  {
+    "channel_id": "1582653945875013682",
+    "channel_name": "welcome",
+    "embeds": [
+      {
+        "title": "Delivery or Die · Welcome",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 3306436,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this welcome channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · Welcome · rev preview-v2"
+        }
+      }
+    ]
+  },
+  {
+    "channel_id": "1582653948513353811",
+    "channel_name": "server-rules",
+    "embeds": [
+      {
+        "title": "Delivery or Die · Server Rules",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 3306436,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this server-rules channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · Server information · rev preview-v2"
+        }
+      }
+    ]
+  },
+  {
+    "channel_id": "1582653954704285696",
+    "channel_name": "announcements",
+    "embeds": [
+      {
+        "title": "Delivery or Die · Announcements",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 14259236,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this announcements channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · Announcement · rev preview-v2"
+        }
+      }
+    ]
+  },
+  {
+    "channel_id": "1582653957405282376",
+    "channel_name": "project-overview",
+    "embeds": [
+      {
+        "title": "Delivery or Die · Project Overview",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 3306436,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this project-overview channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · Project overview · rev preview-v2"
+        }
+      }
+    ]
+  },
+  {
+    "channel_id": "1582653960358068305",
+    "channel_name": "important-links",
+    "embeds": [
+      {
+        "title": "Delivery or Die · Important Links",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 3306436,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this important-links channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · Important links · rev preview-v2"
+        }
+      }
+    ]
+  },
+  {
+    "channel_id": "1582653965072601098",
+    "channel_name": "roadmap",
+    "embeds": [
+      {
+        "title": "Delivery or Die · Roadmap",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 7034294,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this roadmap channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · Roadmap · rev preview-v2"
+        }
+      }
+    ]
+  },
+  {
+    "channel_id": "1582653978984980500",
+    "channel_name": "general",
+    "embeds": [
+      {
+        "title": "Delivery or Die · General",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 3500168,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this general channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · Team update · rev preview-v2"
+        }
+      }
+    ]
+  },
+  {
+    "channel_id": "1582653981581381682",
+    "channel_name": "daily-updates",
+    "embeds": [
+      {
+        "title": "Delivery or Die · Daily Updates",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 3500168,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this daily-updates channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · Team update · rev preview-v2"
+        }
+      }
+    ]
+  },
+  {
+    "channel_id": "1582653983552438334",
+    "channel_name": "meeting-discussions",
+    "embeds": [
+      {
+        "title": "Delivery or Die · Meeting Discussions",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 7034294,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this meeting-discussions channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · Meeting notes · rev preview-v2"
+        }
+      }
+    ]
+  },
+  {
+    "channel_id": "1582653986459095100",
+    "channel_name": "off-topic",
+    "embeds": [
+      {
+        "title": "Delivery or Die · Off Topic",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 3500168,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this off-topic channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · Team update · rev preview-v2"
+        }
+      }
+    ]
+  },
+  {
+    "channel_id": "1582653992515805196",
+    "channel_name": "gameplay-design",
+    "embeds": [
+      {
+        "title": "Delivery or Die · Gameplay Design",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 2655834,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this gameplay-design channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · Gameplay · rev preview-v2"
+        }
+      }
+    ]
+  },
+  {
+    "channel_id": "1582653996227764324",
+    "channel_name": "delivery-and-progression",
+    "embeds": [
+      {
+        "title": "Delivery or Die · Delivery And Progression",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 2655834,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this delivery-and-progression channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · Deliveries & progression · rev preview-v2"
+        }
+      }
+    ]
+  },
+  {
+    "channel_id": "1582653999251857428",
+    "channel_name": "combat-and-bosses",
+    "embeds": [
+      {
+        "title": "Delivery or Die · Combat And Bosses",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 12011335,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this combat-and-bosses channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · Combat & bosses · rev preview-v2"
+        }
+      }
+    ]
+  },
+  {
+    "channel_id": "1582654001520844853",
+    "channel_name": "world-and-lore",
+    "embeds": [
+      {
+        "title": "Delivery or Die · World And Lore",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 7691418,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this world-and-lore channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · World & lore · rev preview-v2"
+        }
+      }
+    ]
+  },
+  {
+    "channel_id": "1582654005102772224",
+    "channel_name": "ideas-and-suggestions",
+    "embeds": [
+      {
+        "title": "Delivery or Die · Ideas And Suggestions",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 2655834,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this ideas-and-suggestions channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · Ideas · rev preview-v2"
+        }
+      }
+    ]
+  },
+  {
+    "channel_id": "1582654010832330852",
+    "channel_name": "programming",
+    "embeds": [
+      {
+        "title": "Delivery or Die · Programming",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 3500168,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this programming channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · Technical update · rev preview-v2"
+        }
+      }
+    ]
+  },
+  {
+    "channel_id": "1582654013503963239",
+    "channel_name": "multiplayer",
+    "embeds": [
+      {
+        "title": "Delivery or Die · Multiplayer",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 3500168,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this multiplayer channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · Technical update · rev preview-v2"
+        }
+      }
+    ]
+  },
+  {
+    "channel_id": "1582654017723568158",
+    "channel_name": "art-and-animation",
+    "embeds": [
+      {
+        "title": "Delivery or Die · Art And Animation",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 3500168,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this art-and-animation channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · Team update · rev preview-v2"
+        }
+      }
+    ]
+  },
+  {
+    "channel_id": "1582654020764303511",
+    "channel_name": "ui-ux",
+    "embeds": [
+      {
+        "title": "Delivery or Die · Ui Ux",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 3500168,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this ui-ux channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · Technical update · rev preview-v2"
+        }
+      }
+    ]
+  },
+  {
+    "channel_id": "1582654023327293523",
+    "channel_name": "audio",
+    "embeds": [
+      {
+        "title": "Delivery or Die · Audio",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 3500168,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this audio channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · Technical update · rev preview-v2"
+        }
+      }
+    ]
+  },
+  {
+    "channel_id": "1582654029073358890",
+    "channel_name": "build-releases",
+    "embeds": [
+      {
+        "title": "Delivery or Die · Build Releases",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 3500168,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this build-releases channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · Team update · rev preview-v2"
+        }
+      }
+    ]
+  },
+  {
+    "channel_id": "1582654031753511003",
+    "channel_name": "bug-reports",
+    "embeds": [
+      {
+        "title": "Delivery or Die · Bug Reports",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 3500168,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this bug-reports channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · Team update · rev preview-v2"
+        }
+      }
+    ]
+  },
+  {
+    "channel_id": "1582654034710630550",
+    "channel_name": "playtest-feedback",
+    "embeds": [
+      {
+        "title": "Delivery or Die · Playtest Feedback",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 3500168,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this playtest-feedback channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · Team update · rev preview-v2"
+        }
+      }
+    ]
+  },
+  {
+    "channel_id": "1582829122751823992",
+    "channel_name": "jira-approvals",
+    "embeds": [
+      {
+        "title": "Delivery or Die · Jira Approvals",
+        "description": "Layout preview only. Replace this sample text with verified project content before any live publication.",
+        "color": 14259236,
+        "fields": [
+          {
+            "name": "What belongs here",
+            "value": "Use this jira-approvals channel for a concise project update, decisions, links or next steps that fit its purpose.",
+            "inline": false
+          },
+          {
+            "name": "Link",
+            "value": "[DOD Confluence space](https://yomalkannangara.atlassian.net/wiki/spaces/DOD)",
+            "inline": false
+          }
+        ],
+        "timestamp": "2026-12-17T04:21:59.024493+00:00",
+        "footer": {
+          "text": "Delivery or Die · Approval notice · rev preview-v2"
+        }
+      }
+    ]
+  }
+]
