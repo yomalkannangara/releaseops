@@ -73,12 +73,18 @@ def announcement(kind, member, *, preview=False, guild=None):
         embed.title = '💎 Server boost received!'
         embed.color = 0xAC49EE
         embed.description = f'Thank you, {who}, for boosting Delivery or Die and supporting the courier community.'
-        count = guild.premium_subscription_count
-        if count is not None:
-            embed.add_field(name='Server boosts', value=f'{count:,}')
-        premium_since = getattr(member, 'premium_since', None)
-        if premium_since:
-            embed.add_field(name='Boosting since', value=discord.utils.format_dt(premium_since, 'D'))
+        try:
+            count = guild.premium_subscription_count
+            if isinstance(count, int) and count >= 0:
+                embed.add_field(name='Server boosts', value=f'{count:,}')
+        except (AttributeError, TypeError, ValueError):
+            pass
+        try:
+            premium_since = getattr(member, 'premium_since', None)
+            if isinstance(premium_since, datetime):
+                embed.add_field(name='Boosting since', value=discord.utils.format_dt(premium_since, 'D'))
+        except (AttributeError, TypeError, ValueError):
+            pass
     avatar = getattr(member, 'display_avatar', None)
     if avatar is not None:
         try:

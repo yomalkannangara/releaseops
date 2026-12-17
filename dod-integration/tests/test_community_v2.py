@@ -109,6 +109,32 @@ class CommunityTests(unittest.IsolatedAsyncioTestCase):
             await self.cog.preview(inter, 'boost')
         self.assertEqual(inter.edit_original_response.await_count, 2)
 
+    async def test_boost_preview_succeeds_with_unavailable_boost_metadata(self):
+        class UnavailableBoostGuild:
+            id = GUILD
+
+            @property
+            def premium_subscription_count(self):
+                raise TypeError('Discord count unavailable')
+
+        class UnavailableBoostMember:
+            id = 12
+            display_avatar = None
+
+            @property
+            def premium_since(self):
+                raise TypeError('Discord boost date unavailable')
+
+        inter = self.preview_interaction()
+        inter.guild = UnavailableBoostGuild()
+        inter.user = UnavailableBoostMember()
+        with patch.object(self.cog, 'admin', AsyncMock(return_value=True)):
+            await self.cog.preview(inter, 'boost')
+        embed = inter.edit_original_response.await_args.kwargs['embed']
+        self.assertEqual(embed.image.url, 'attachment://boost_banner.png')
+        self.assertEqual(embed.fields, [])
+        inter.followup.send.assert_not_awaited()
+
     async def test_missing_preview_artwork_finishes_with_private_error(self):
         inter = self.preview_interaction()
         with tempfile.TemporaryDirectory() as missing, patch.object(community, 'ASSETS', Path(missing)), \
