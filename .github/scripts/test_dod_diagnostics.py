@@ -39,10 +39,7 @@ class DiagnosticOutputTests(unittest.TestCase):
     def test_incomplete_production_secret_fails_before_upload(self):
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
-            self.assertFalse(diagnostic.validate_required(
-                'ENABLE_CHANNEL_HISTORY=true\nDISCORD_ACTIONS_ENABLED=true\n'
-                'DISCORD_HISTORY_MODE=all_except\n'
-                'DISCORD_BLOCKED_CATEGORY_IDS=123\nDISCORD_BLOCKED_CHANNEL_IDS=456\n'))
+            self.assertFalse(diagnostic.validate_required('DOD_COMMUNITY_ENABLED=true\n'))
         result = output.getvalue()
         self.assertIn('DOD_ENV_FILE DISCORD_BOT_TOKEN=missing', result)
         self.assertNotIn('123', result)
@@ -62,6 +59,24 @@ class DiagnosticOutputTests(unittest.TestCase):
             self.assertTrue(diagnostic.validate_required(
                 '\n'.join(f'{key}={value}' for key, value in values.items())))
         self.assertNotIn('fake-secret-value', output.getvalue())
+
+    def test_read_only_integrations_report_does_not_print_api_bodies(self):
+        values = {key: 'hidden-credential' for key in diagnostic.CORE}
+        values.update(DISCORD_GUILD_ID='123', DISCORD_APPLICATION_ID='456',
+                      ATLASSIAN_SITE='https://yomalkannangara.atlassian.net',
+                      PUBLIC_BASE_URL='https://example.invalid',
+                      ENABLE_CHANNEL_HISTORY='true', DISCORD_ACTIONS_ENABLED='true',
+                      DISCORD_HISTORY_MODE='all_except', DISCORD_BLOCKED_CATEGORY_IDS='789',
+                      DISCORD_BLOCKED_CHANNEL_IDS='987', DISCORD_APPROVAL_CHANNEL_ID='654')
+        commands = [{'name': name} for name in ('review', 'acknowledge', 'approve', 'reject', 'approvals')]
+        responses = [('http_200', commands), ('http_200', {'key': 'KAN', 'name': 'hidden-name'}),
+                     ('http_200', {'id': '65797'})]
+        output = io.StringIO()
+        with patch.object(diagnostic, 'read_api', side_effect=responses) as read_api, contextlib.redirect_stdout(output):
+            self.assertTrue(diagnostic.verify_integrations('\n'.join(f'{k}={v}' for k, v in values.items())))
+        self.assertEqual(read_api.call_count, 3)
+        self.assertIn('discord_approval_commands=present', output.getvalue())
+        self.assertNotIn('hidden-', output.getvalue())
 
 
 if __name__ == '__main__':

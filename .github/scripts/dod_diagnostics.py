@@ -4,12 +4,16 @@
 Never print .env contents, journal lines, exception messages, or command stderr.
 """
 
+import base64
+import json
 import os
 import re
 import socket
 import subprocess
 import sys
 from pathlib import Path
+from urllib.error import HTTPError
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 APP_PATH = '/home/ubuntu/dod-integration'
 APP = Path(APP_PATH)
@@ -21,6 +25,7 @@ KEYS = (
     'DISCORD_APPROVAL_CHANNEL_ID', 'ATLASSIAN_SITE', 'ATLASSIAN_EMAIL',
     'ATLASSIAN_API_TOKEN', 'PUBLIC_BASE_URL', 'GITHUB_OAUTH_CLIENT_ID',
     'GITHUB_OAUTH_CLIENT_SECRET', 'MCP_ALLOWED_GITHUB_USERS',
+    'DISCORD_APPROVER_ROLE_IDS', 'DATABASE_PATH', 'DOD_COMMUNITY_ENABLED',
 )
 CORE = (
     'DISCORD_BOT_TOKEN', 'DISCORD_GUILD_ID', 'DISCORD_APPLICATION_ID',
@@ -30,7 +35,7 @@ CORE = (
 )
 NUMERIC = {'DISCORD_GUILD_ID', 'DISCORD_APPLICATION_ID', 'DISCORD_APPROVAL_CHANNEL_ID'}
 ID_LIST = {'TEAM_USER_IDS', 'APPROVER_USER_IDS', 'DISCORD_BLOCKED_CATEGORY_IDS',
-           'DISCORD_BLOCKED_CHANNEL_IDS'}
+           'DISCORD_BLOCKED_CHANNEL_IDS', 'DISCORD_APPROVER_ROLE_IDS'}
 SAFE_EXCEPTIONS = {'ValueError', 'TypeError', 'AttributeError', 'RuntimeError',
                    'ModuleNotFoundError', 'ImportError', 'SystemExit',
                    'discord.errors.LoginFailure',
@@ -66,7 +71,7 @@ def key_status(key, found):
         return 'invalid_numeric'
     if key in ID_LIST and not all(part.strip().isdecimal() for part in value.split(',')):
         return 'invalid_id_list'
-    if key in {'ENABLE_CHANNEL_HISTORY', 'DISCORD_ACTIONS_ENABLED'} and value.lower() not in {'true', 'false'}:
+    if key in {'ENABLE_CHANNEL_HISTORY', 'DISCORD_ACTIONS_ENABLED', 'DOD_COMMUNITY_ENABLED'} and value.lower() not in {'true', 'false'}:
         return 'invalid_boolean'
     if key == 'DISCORD_HISTORY_MODE' and value.lower() not in {'allowlist', 'all_except'}:
         return 'invalid_mode'
@@ -200,6 +205,66 @@ def validate_required(text):
     return not bad
 
 
+def validate_recovery_snapshot(text):
+    """Verify a DOD production snapshot before export or restoring the GitHub secret."""
+    if not validate_required(text):
+        return False
+    found = parse_env(text)
+    protected_settings = (
+        'ENABLE_CHANNEL_HISTORY', 'DISCORD_ACTIONS_ENABLED', 'DISCORD_HISTORY_MODE',
+        'DISCORD_BLOCKED_CATEGORY_IDS', 'DISCORD_BLOCKED_CHANNEL_IDS', 'DISCORD_APPROVAL_CHANNEL_ID',
+    )
+    bad = [key for key in protected_settings if key_status(key, found) != 'set']
+    for key in bad:
+        print(f'::error::Recovery snapshot lacks a valid {key}')
+    return not bad
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def read_api(url, authorization):
+    """Make one bounded, read-only request and report no response body or request headers."""
+    request = Request(url, headers={'Accept': 'application/json'}, method='GET')
+    request.add_unredirected_header('Authorization', authorization)
+    try:
+        with build_opener(NoRedirect()).open(request, timeout=8) as response:
+            return 'http_200', json.loads(response.read(1024 * 1024))
+    except HTTPError as exc:
+        return f'http_{exc.code}', None
+    except (OSError, ValueError):
+        return 'unavailable', None
+
+
+def verify_integrations(text):
+    if not validate_recovery_snapshot(text):
+        return False
+    values = parse_env(text)
+    app, guild = values['DISCORD_APPLICATION_ID'], values['DISCORD_GUILD_ID']
+    discord_status, commands = read_api(
+        f'https://discord.com/api/v10/applications/{app}/guilds/{guild}/commands',
+        'Bot ' + values['DISCORD_BOT_TOKEN'])
+    expected = {'review', 'acknowledge', 'approve', 'reject', 'approvals'}
+    names = {item.get('name') for item in commands if isinstance(item, dict)} if isinstance(commands, list) else set()
+    approval_commands_present = expected <= names
+    print(f'discord_commands={discord_status}')
+    print(f'discord_approval_commands={"present" if approval_commands_present else "unverified"}')
+
+    site = values['ATLASSIAN_SITE'].rstrip('/')
+    if site != 'https://yomalkannangara.atlassian.net':
+        print('atlassian_origin=unverified')
+        return False
+    basic = base64.b64encode(f"{values['ATLASSIAN_EMAIL']}:{values['ATLASSIAN_API_TOKEN']}".encode()).decode()
+    jira_status, project = read_api(site + '/rest/api/3/project/KAN', 'Basic ' + basic)
+    confluence_status, space = read_api(site + '/wiki/api/v2/spaces/65797', 'Basic ' + basic)
+    print(f'jira_project_read={jira_status}')
+    print(f'confluence_space_read={confluence_status}')
+    return (approval_commands_present and isinstance(project, dict) and project.get('key') == 'KAN'
+            and isinstance(space, dict) and str(space.get('id')) == '65797')
+
+
 if __name__ == '__main__':
     if sys.argv[1:] == ['--secret']:
         report_env('production_secret', os.environ.get('DOD_ENV_FILE', ''))
@@ -207,5 +272,11 @@ if __name__ == '__main__':
         raise SystemExit(0 if validate_required(os.environ.get('DOD_ENV_FILE', '')) else 1)
     elif sys.argv[1:] == ['--remote']:
         remote_report()
+    elif sys.argv[1:] == ['--validate-remote-snapshot']:
+        current = read_env(APP / '.env')
+        raise SystemExit(0 if current is not None and validate_recovery_snapshot(current) else 1)
+    elif sys.argv[1:] == ['--verify-integrations']:
+        current = read_env(APP / '.env')
+        raise SystemExit(0 if current is not None and verify_integrations(current) else 1)
     else:
         raise SystemExit('Use --secret or --remote')

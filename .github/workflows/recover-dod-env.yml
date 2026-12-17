@@ -3,9 +3,10 @@ name: Export encrypted DOD environment recovery (manual)
 on:
   workflow_dispatch:
     inputs:
-      backup_timestamp:
-        description: 'Fourteen-digit timestamp of a verified .env.backup file'
+      snapshot:
+        description: 'current, or the fourteen-digit timestamp of a verified backup'
         required: true
+        default: current
         type: string
       recipient_public_key:
         description: 'Base64 X25519 public key; keep the private key local'
@@ -21,7 +22,9 @@ concurrency:
 
 jobs:
   export_encrypted_backup:
-    if: github.ref == 'refs/heads/main' && github.actor == 'yomalkannangara'
+    if: >-
+      github.ref == 'refs/heads/main' && github.actor == 'yomalkannangara' &&
+      github.triggering_actor == 'yomalkannangara'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -29,6 +32,8 @@ jobs:
     steps:
       - name: Check out recovery script
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -56,16 +61,15 @@ jobs:
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$RUNNER_TEMP/dod-recovery-ssh/known_hosts"
           chmod 600 "$RUNNER_TEMP/dod-recovery-ssh/key" "$RUNNER_TEMP/dod-recovery-ssh/known_hosts"
 
-      - name: Encrypt backup merged with current Discord guards
+      - name: Encrypt the validated Oracle snapshot verbatim
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DOD_ENV_FILE: ${{ secrets.DOD_ENV_FILE }}
-          BACKUP_TIMESTAMP: ${{ inputs.backup_timestamp }}
+          DOD_SNAPSHOT: ${{ inputs.snapshot }}
           RECIPIENT_PUBLIC_KEY: ${{ inputs.recipient_public_key }}
         run: |
           set -euo pipefail
-          if [[ ! "$BACKUP_TIMESTAMP" =~ ^[0-9]{14}$ ]]; then
-            echo '::error::Invalid backup timestamp'
+          if [[ "$DOD_SNAPSHOT" != current && ! "$DOD_SNAPSHOT" =~ ^[0-9]{14}$ ]]; then
+            echo '::error::Invalid snapshot selector'
             exit 1
           fi
           umask 077
@@ -76,7 +80,7 @@ jobs:
             -o BatchMode=yes \
             -o ConnectTimeout=10 \
             "ubuntu@${DEPLOY_HOST}" \
-            "test -f /home/ubuntu/dod-integration/.env.backup.${BACKUP_TIMESTAMP} && test ! -L /home/ubuntu/dod-integration/.env.backup.${BACKUP_TIMESTAMP} && cat /home/ubuntu/dod-integration/.env.backup.${BACKUP_TIMESTAMP}" \
+            "python3 - $DOD_SNAPSHOT" < .github/scripts/dod_read_env_snapshot.py \
             | python3 .github/scripts/dod_env_recovery.py encrypt \
                 --recipient-public-key "$RECIPIENT_PUBLIC_KEY" \
                 --output "$RUNNER_TEMP/dod-env-recovery.bin"
