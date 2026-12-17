@@ -10,8 +10,8 @@ target="$directory/50-oracle-community.conf"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 printf '[Service]\nEnvironment=DOD_COMMUNITY_ENABLED=%s\n' "$flag" > "$work/next"
-printf '[Service]\nEnvironment=DOD_COMMUNITY_ENABLED=true\n' "$work/true"
-printf '[Service]\nEnvironment=DOD_COMMUNITY_ENABLED=false\n' "$work/false"
+printf '[Service]\nEnvironment=DOD_COMMUNITY_ENABLED=true\n' > "$work/true"
+printf '[Service]\nEnvironment=DOD_COMMUNITY_ENABLED=false\n' > "$work/false"
 
 sudo -n systemctl is-active --quiet "$unit"
 had_previous=false

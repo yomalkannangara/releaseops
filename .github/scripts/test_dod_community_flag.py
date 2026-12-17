@@ -4,16 +4,16 @@ from pathlib import Path
 import shlex
 import shutil
 import subprocess
-import sys
 import tempfile
 import unittest
 
 SCRIPT = Path(__file__).with_name('dod_community_flag.sh')
 DISABLED = '[Service]\nEnvironment=DOD_COMMUNITY_ENABLED=false\n'
 ENABLED = '[Service]\nEnvironment=DOD_COMMUNITY_ENABLED=true\n'
+BASH = os.environ.get('DOD_TEST_BASH') or (shutil.which('bash') if os.name == 'posix' else None)
 
 
-@unittest.skipUnless(os.name == 'posix' and shutil.which('bash'), 'uses a POSIX command shim')
+@unittest.skipUnless(BASH, 'uses a Bash command shim')
 class CommunityFlagTests(unittest.TestCase):
     def test_apply_only_restarts_discord_and_leaves_env_alone(self):
         result, commands, flag = self.run_toggle('true')
@@ -24,7 +24,8 @@ class CommunityFlagTests(unittest.TestCase):
     def test_first_sync_failure_restores_prior_override(self):
         result, commands, flag = self.run_toggle('true', previous=DISABLED, fail_first=True)
         self.assertEqual(result.returncode, 1)
-        self.assertEqual(commands, ['restart dod-discord.service', 'restart dod-discord.service'])
+        self.assertEqual(commands, ['restart dod-discord.service', 'restart dod-discord.service'],
+                         result.stdout + result.stderr)
         self.assertEqual(flag, DISABLED)
         self.assertIn('Previous override restored and Discord command sync verified.', result.stdout)
 
@@ -40,24 +41,26 @@ class CommunityFlagTests(unittest.TestCase):
             shims = root / 'bin'
             shims.mkdir()
             shim = shims / 'sudo'
-            shim.write_text('#!' + sys.executable + '\n' + FAKE_SUDO, encoding='utf-8')
+            shim.write_bytes(FAKE_SUDO.encode())
             shim.chmod(0o700)
             delay = shims / 'sleep'
-            delay.write_text('#!/bin/sh\nexit 0\n', encoding='utf-8')
+            delay.write_bytes(b'#!/bin/sh\nexit 0\n')
             delay.chmod(0o700)
             directory = root / 'dod-discord.service.d'
             directory.mkdir()
             target = directory / '50-oracle-community.conf'
             if previous is not None:
-                target.write_text(previous, encoding='utf-8')
+                target.write_bytes(previous.encode())
             config = root / '.env'
             config.write_bytes(b'DISCORD_BOT_TOKEN=synthetic-credential\n')
             local_script = root / 'toggle.sh'
-            local_script.write_text(SCRIPT.read_text(encoding='utf-8').replace(
-                '/etc/systemd/system/dod-discord.service.d', shlex.quote(str(directory))), encoding='utf-8')
-            env = {**os.environ, 'PATH': str(shims) + os.pathsep + os.environ['PATH'],
-                   'DOD_TEST_ROOT': str(root), 'DOD_TEST_FAIL_FIRST': str(int(fail_first))}
-            result = subprocess.run(['bash', str(local_script), requested], env=env,
+            contents = SCRIPT.read_text(encoding='utf-8').replace(
+                '/etc/systemd/system/dod-discord.service.d', shlex.quote(directory.as_posix()))
+            local_script.write_bytes(contents.encode())
+            env = {**os.environ, 'DOD_TEST_BIN': shims.as_posix(), 'DOD_TEST_ROOT': root.as_posix(),
+                   'DOD_TEST_FAIL_FIRST': str(int(fail_first))}
+            result = subprocess.run([BASH, '-c', 'PATH="$(cd "$DOD_TEST_BIN" && pwd):$PATH"; export PATH; exec bash "$@"',
+                                     'test', local_script.as_posix(), requested], env=env,
                                     capture_output=True, text=True, timeout=20)
             self.assertEqual(config.read_bytes(), b'DISCORD_BOT_TOKEN=synthetic-credential\n')
             events = root / 'events'
@@ -65,30 +68,26 @@ class CommunityFlagTests(unittest.TestCase):
                     target.read_text() if target.exists() else None)
 
 
-FAKE_SUDO = '''\
-import os
-from pathlib import Path
-import subprocess
-import sys
-
-args = sys.argv[2:]
-root = Path(os.environ['DOD_TEST_ROOT'])
-events = root / 'events'
-if args[0] not in ('systemctl', 'journalctl'):
-    if args[0] not in ('test', 'cat', 'install', 'mv', 'rm'):
-        raise SystemExit(2)
-    raise SystemExit(subprocess.call(args))
-restarts = len(events.read_text().splitlines()) if events.exists() else 0
-if args[:2] == ['systemctl', 'restart']:
-    with events.open('a') as out:
-        out.write(' '.join(args[1:]) + '\\n')
-elif args[:2] == ['systemctl', 'show']:
-    print(f'{restarts:032x}')
-elif args[0] == 'journalctl':
-    if not (restarts == 1 and os.environ['DOD_TEST_FAIL_FIRST'] == '1'):
-        print('Ready as fake-bot; synced 23 commands to guild 1234')
-elif args[1] not in ('daemon-reload', 'is-active'):
-    raise SystemExit(2)
+FAKE_SUDO = r'''#!/bin/bash
+shift
+events="$DOD_TEST_ROOT/events"
+restarts=0
+if [ -f "$events" ]; then restarts="$(wc -l < "$events")"; fi
+case "$1" in
+    test|cat|install|mv|rm) command "$@" ;;
+    systemctl)
+        case "$2" in
+            restart) printf 'restart %s\n' "$3" >> "$events" ;;
+            show) printf '%032x\n' "$restarts" ;;
+            daemon-reload|is-active) exit 0 ;;
+            *) exit 2 ;;
+        esac ;;
+    journalctl)
+        if [ "$restarts" -ne 1 ] || [ "$DOD_TEST_FAIL_FIRST" -ne 1 ]; then
+            echo 'Ready as fake-bot; synced 23 commands to guild 1234'
+        fi ;;
+    *) exit 2 ;;
+esac
 '''
 
 
