@@ -1,5 +1,6 @@
 """Offline UI v2 regression tests: python -m unittest discover -s tests -v."""
 import asyncio
+import base64
 import json
 import sys
 import tempfile
@@ -226,3 +227,15 @@ class RichPostTests(unittest.TestCase):
         self.action._call=original
         with self.assertRaises(RuntimeError):self.call(dry_run=False)
         self.assertEqual(sum(m=='POST' for m,_,_ in self.calls),0)
+
+    def test_attached_image_cannot_be_orphaned_by_update(self):
+        encoded=base64.b64encode(b'\x89PNG\r\n\x1a\nmock-image').decode()
+        first=self.call(dry_run=False,image_base64=encoded,image_filename='briefing.png',
+                        image_description='A diagram of the project flow')
+        self.assertEqual(first['status'],'published')
+        with self.assertRaises(ValueError):
+            self.action.rich_post(self.cid,'overview-v2','Project briefing','Revised text.',revision='3',dry_run=False)
+        with queue.connection() as db:
+            state=db.execute('SELECT state FROM rich_posts WHERE channel_id=? AND post_key=?',
+                             (self.cid,'overview-v2')).fetchone()['state']
+        self.assertEqual(state,'published')

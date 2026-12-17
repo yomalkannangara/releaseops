@@ -239,6 +239,9 @@ class DiscordActions:
                 if old and len(json.loads(old['message_ids'])) != len(embeds):
                     db.execute('ROLLBACK')
                     raise ValueError('Message count changed; use a new post_key to avoid orphaned messages')
+                if old and old['image_filename']:
+                    db.execute('ROLLBACK')
+                    raise ValueError('Attached-image cards require a new post_key for changes')
                 if old and upload:
                     db.execute('ROLLBACK')
                     raise ValueError('Attached image replacement requires a new post_key')
@@ -246,8 +249,8 @@ class DiscordActions:
                 if old:
                     db.execute("UPDATE rich_posts SET state='updating',updated_at=? WHERE channel_id=? AND post_key=?", (now,cid,post_key))
                 else:
-                    db.execute('INSERT INTO rich_posts VALUES (?,?,?,?,?,?,?)',
-                               (cid, post_key, '[]', digest, revision, 'sending', now))
+                    db.execute('INSERT INTO rich_posts VALUES (?,?,?,?,?,?,?,?)',
+                               (cid, post_key, '[]', digest, revision, 'sending', image_filename, now))
                 db.execute('COMMIT')
             message_ids = json.loads(old['message_ids']) if old else []
             try:

@@ -33,7 +33,8 @@ def connection():
     db.execute('''CREATE TABLE IF NOT EXISTS rich_posts (
         channel_id TEXT NOT NULL, post_key TEXT NOT NULL, message_ids TEXT NOT NULL,
         content_sha256 TEXT NOT NULL, revision TEXT NOT NULL, state TEXT NOT NULL,
-        updated_at TEXT NOT NULL, PRIMARY KEY(channel_id, post_key))''')
+        image_filename TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL,
+        PRIMARY KEY(channel_id, post_key))''')
     try:
         yield db
     finally:
